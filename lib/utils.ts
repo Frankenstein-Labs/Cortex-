@@ -59,7 +59,7 @@ export const constructMetadata = ({
   ogImage = "/images/og-image.png",
 }: MetadataProps) => {
   return {
-    metadataBase: new URL("https://cortex.dev/"),
+    metadataBase: new URL(`${getURL()}/`),
     title: title ? `${title} - Cortex` : defaultMetadata.title,
     description,
     keywords: [
