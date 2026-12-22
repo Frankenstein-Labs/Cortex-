@@ -79,6 +79,7 @@ export default function SignUp() {
         "Account created successfully. Please check your email to verify your account.",
       );
       form.reset();
+      router.push(`/verification?email=${encodeURIComponent(data.email)}`);
     } catch (error) {
       toast.error("An unexpected error occurred. Please try again.");
     } finally {
