@@ -44,7 +44,7 @@ const faqData: FAQItem[] = [
     answer: (
       <p>
         See the contributor&apos;s section:{" "}
-        <Link className="underline" target="_blank" href="/docs/contributors">
+        <Link className="underline" target="_blank" href="/docs#contributors">
           Contributing 101
         </Link>
         .

@@ -21,7 +21,7 @@ export default function CTA() {
           </Button>
 
           <a
-            href="https://cortex.dev/docs/contributors"
+            href="/docs#contributors"
             className="mt-1 text-black underline decoration-black/50 underline-offset-1 hover:decoration-black/20"
           >
             Interested in contributing?
