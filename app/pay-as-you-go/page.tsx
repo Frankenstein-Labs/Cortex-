@@ -26,14 +26,14 @@ export default function PayAsYouGoPage() {
               based on LLM costs will be billed to your payment method. If you
               have top up credits, they will still be on your account and used
               before any pay-as-you-go extra credits. If you have any questions,
-              please contact us on{" "}
+              write to
               <a
-                href="https://discord.gg/7QMraJUsQt"
+                href="mailto:Coumbassaabdoulaye98@gmail.com"
                 className="text-primary-600 underline hover:text-primary-700"
               >
-                Discord
+                Coumbassaabdoulaye98@gmail.com
               </a>
-              !
+              .
             </p>
 
             <div className="mb-8">

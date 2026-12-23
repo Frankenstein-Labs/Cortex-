@@ -293,14 +293,7 @@ const updates: ChangelogEntry[] = [
         <h2 className="mt-6 text-xl font-semibold">Fixes</h2>
         <ul className="mt-2 list-disc space-y-3 ps-6 text-lg">
           <li>
-            <Link
-              href="https://x.com/trypearai/status/1843336384322601366"
-              className="text-primary-600 hover:underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Added open source fixes
-            </Link>
+            <span>Added open source fixes</span>
           </li>
         </ul>
       </>
@@ -344,7 +337,7 @@ const updates: ChangelogEntry[] = [
               /v0
             </span>{" "}
             create a <span className="font-mono">v0</span> component link
-            directly from pearai
+            directly from Cortex
           </li>
           <li className="">Auto Updating for Mac 📦</li>
           <li className="">Cortex Theme</li>
@@ -422,7 +415,7 @@ const updates: ChangelogEntry[] = [
       <ul className="list-disc space-y-3 ps-6 text-lg">
         <li>
           <Link
-            href="https://github.com/trypear/pearai-submodule/pull/137"
+            href="https://github.com/Frankenstein-Labs/cortex-code"
             target="_blank"
             rel="noopener noreferrer"
             className="underline-offset-4 hover:underline"

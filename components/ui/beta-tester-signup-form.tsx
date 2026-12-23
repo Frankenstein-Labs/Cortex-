@@ -149,18 +149,7 @@ export function BetaTesterSignupForm() {
               <FormItem>
                 <FormLabel>
                   Discord{" "}
-                  <span className="text-xs text-gray-400">
-                    (make sure you&apos;re in the{" "}
-                    <a
-                      href="https://discord.gg/7QMraJUsQt"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary-700 underline hover:text-primary-800"
-                    >
-                      Cortex server
-                    </a>
-                    )
-                  </span>
+                  <span className="text-xs text-gray-400">(optional)</span>
                 </FormLabel>
 
                 <FormControl>

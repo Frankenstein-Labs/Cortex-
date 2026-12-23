@@ -17,6 +17,7 @@ export const generateMetadata = ({ params }: { params: { slug: string } }) => {
     description: post.excerpt,
     canonical: post.url,
     ogImage: post.thumbnail,
+    ogType: "article",
   });
 };
 

@@ -3,7 +3,8 @@ import { constructMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = constructMetadata({
   title: "Disclaimer",
-  description: "Disclaimer for Cortex.",
+  description:
+    "Disclaimer for the Cortex website and the Cortex code editor published by Frankenstein-Labs.",
   canonical: "/disclaimer",
 });
 
@@ -84,10 +85,10 @@ export default function Disclaimer() {
             If you have any questions, or would like to contact us regarding how
             your logo or branding is used, please email us at{" "}
             <a
-              href="mailto:hello@cortex.dev"
+              href="mailto:Coumbassaabdoulaye98@gmail.com"
               className="text-primary-700 underline hover:text-primary-700/90"
             >
-              hello@cortex.dev
+              Coumbassaabdoulaye98@gmail.com
             </a>
             .
           </p>

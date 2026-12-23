@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Footer from "@/components/footer";
 import CTA from "./cta";
 import { Button } from "./ui/button";
@@ -16,19 +15,18 @@ const Beta: React.FC<BetaProps> = ({ user }) => {
       <div className="w-full px-6">
         <section className="mx-auto mb-[68px] mt-[122px] flex max-w-[1049px] flex-col">
           <div className="mb-16 flex flex-col gap-5">
-            <h2 className="text-[44px] font-semibold text-black">
+            <h1 className="text-[44px] font-semibold text-black">
               Download Cortex Beta Version
-            </h2>
+            </h1>
             <p className="text-xl text-[#666666]">
-              Try out the latest beta version of Cortex and let us know what you
-              think in{" "}
-              <Link
+              Try out the latest beta version of Cortex and tell us what you
+              think at
+              <a
                 className="underline"
-                target="_blank"
-                href="https://discord.gg/AKy5FmqCkF"
+                href="mailto:Coumbassaabdoulaye98@gmail.com"
               >
-                Discord
-              </Link>
+                Coumbassaabdoulaye98@gmail.com
+              </a>
               .
             </p>
           </div>

@@ -94,9 +94,9 @@ const BetaTester: React.FC = () => {
       <div className="w-full px-6">
         <section className="mx-auto mb-[68px] mt-[122px] flex max-w-[1049px] flex-col">
           <div className="mb-16 flex flex-col gap-5">
-            <h2 className="text-[44px] font-semibold text-black">
+            <h1 className="text-[44px] font-semibold text-black">
               Join the Cortex Beta Tester Program!
-            </h2>
+            </h1>
             <p className="text-xl text-[#666666]">
               At Cortex, our mission is to allow anyone to turn their ideas into
               creation. We&apos;re constantly adding new features and updates to

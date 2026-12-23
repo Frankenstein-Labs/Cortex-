@@ -9,8 +9,11 @@ export function cn(...inputs: ClassValue[]) {
 type MetadataProps = {
   title?: string;
   description?: string;
-  canonical: string;
+  canonical?: string;
   ogImage?: string;
+  absoluteTitle?: boolean;
+  ogType?: "website" | "article";
+  noindex?: boolean;
 };
 
 type SupportedPlatform = "Windows" | "Linux" | "MacOS";
@@ -22,11 +25,29 @@ interface OSType {
   download: DownloadAlias;
 }
 
+export const SITE_NAME = "Cortex";
+export const SITE_ORG = "Frankenstein-Labs";
+export const SITE_ORG_URL = "https://github.com/Frankenstein-Labs";
+export const SITE_REPO_URL = "https://github.com/Frankenstein-Labs/cortex-code";
+export const SITE_CREATOR = "Abdoulaye Coumbassa";
+
 const defaultMetadata = {
-  title: "Cortex - The AI Code Editor For Your Next Project",
+  title: "Cortex – AI Coding Platform | Frankenstein-Labs",
   description:
-    "Cortex is an open source AI code editor with powerful features like AI chat, Cortex Creator, and AI debugging to help you make what excites.",
+    "Cortex is an AI coding platform by Frankenstein-Labs: an open source code editor that keeps the task, the code and the decisions connected.",
 };
+
+const siteKeywords = [
+  "Cortex",
+  "Cortex AI",
+  "AI coding platform",
+  "AI code editor",
+  "Frankenstein-Labs",
+  "open source code editor",
+  "AI chat",
+  "Cortex Creator",
+  "AI debugging",
+];
 
 export const normalizeDate = (dateString: string) => {
   const [year, month, day] = dateString.split("-");
@@ -55,59 +76,70 @@ export function isAllowedUrl(url: URL): boolean {
 export const constructMetadata = ({
   title,
   description = defaultMetadata.description,
-  canonical = "/",
+  canonical,
   ogImage = "/images/og-image.png",
+  absoluteTitle = false,
+  ogType = "website",
+  noindex = false,
 }: MetadataProps) => {
+  const siteUrl = getURL();
+  const resolvedTitle = title
+    ? absoluteTitle
+      ? title
+      : `${title} | ${SITE_NAME}`
+    : defaultMetadata.title;
+  const resolvedImage = new URL(ogImage, `${siteUrl}/`).toString();
+  const index = !noindex;
+
   return {
-    metadataBase: new URL(`${getURL()}/`),
-    title: title ? `${title} - Cortex` : defaultMetadata.title,
+    metadataBase: new URL(`${siteUrl}/`),
+    title: { absolute: resolvedTitle },
     description,
-    keywords: [
-      "code editor",
-      "ai code editor",
-      "ai",
-      "cortex",
-      "open source code editor",
-    ],
-    alternates: {
-      canonical,
+    applicationName: SITE_NAME,
+    category: "technology",
+    keywords: siteKeywords,
+    authors: [{ name: SITE_ORG, url: SITE_ORG_URL }],
+    creator: SITE_CREATOR,
+    publisher: SITE_ORG,
+    icons: {
+      icon: "/favicon.ico",
+      shortcut: "/favicon.ico",
+      apple: "/favicon.ico",
     },
-    authors: [
-      {
-        name: "Frankenstein-Labs",
-        url: "https://github.com/Frankenstein-Labs",
+    alternates: canonical ? { canonical } : undefined,
+    robots: {
+      index,
+      follow: index,
+      googleBot: {
+        index,
+        follow: index,
+        "max-image-preview": "large" as const,
+        "max-snippet": -1,
+        "max-video-preview": -1,
       },
-    ],
+    },
     openGraph: {
-      title,
+      type: ogType,
+      title: resolvedTitle,
       description,
-      type: "website",
-      url: canonical,
+      siteName: SITE_NAME,
+      locale: "en_US",
+      url: canonical ? `${siteUrl}${canonical}` : siteUrl,
       images: [
         {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: "OG Image",
+          url: resolvedImage,
+          width: 2400,
+          height: 1260,
+          alt: "Cortex – AI coding platform by Frankenstein-Labs",
         },
       ],
     },
-
-    // --- will add this once we get the logo ---
-    // icons: {
-    //   icon: "/icon.png",
-    //   shortcut: "/icon.png",
-    //   apple: "/icon.png",
-    // },
-
-    // --- need a twitter handle for this ---
-    // twitter: {
-    //   title,
-    //   description,
-    //   creator: "@trypearai",
-    //   site: "cortex.dev",
-    //   card: "summary_large_image",
-    // },
+    twitter: {
+      card: "summary_large_image",
+      title: resolvedTitle,
+      description,
+      images: [resolvedImage],
+    },
   };
 };
 

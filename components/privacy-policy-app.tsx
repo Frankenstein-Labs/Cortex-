@@ -92,7 +92,7 @@ export default function PrivacyPolicyComponent() {
               before being processed by Telemetry. For full transparency, you
               can review the code for this{" "}
               <a
-                href="https://github.com/trypear/pearai-submodule/pull/16/files#diff-13a0c1fe9c6c6ddec4347498077a92020ff2d64ebc3f70b56e45a8413a8ce0fbR7"
+                href="https://github.com/Frankenstein-Labs/cortex-code"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:text-blue-800"

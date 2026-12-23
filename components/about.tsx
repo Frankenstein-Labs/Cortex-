@@ -11,9 +11,11 @@ const AboutComponent: React.FC = () => {
         <section className="mx-auto mb-[68px] mt-[122px] flex max-w-[1049px] flex-col gap-[68px]">
           <div className="flex flex-col gap-5">
             <div className="font-mono text-sm text-black">
-              PEARAI IS MADE FOR YOUR NEXT PROJECT.
+              CORTEX IS MADE FOR YOUR NEXT PROJECT.
             </div>
-            <h2 className="text-[44px] font-semibold text-black">About Us</h2>
+            <h1 className="text-[44px] font-semibold text-black">
+              About Cortex
+            </h1>
             <p className="text-xl text-[#666666]">
               Any idea you have, Cortex is here to help you build it. Cortex is
               an AI code editor with a suite of the best AI tools to allow you

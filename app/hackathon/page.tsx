@@ -15,9 +15,9 @@ export default function HackathonPage() {
         className="absolute hidden h-full w-full object-cover opacity-90 md:block" // Hide on mobile, show on larger screens
       />
       <div className="flex flex-col items-center">
-        <p className="h1 relative mt-32 hidden w-full text-center font-bold text-white-50 md:block">
+        <h1 className="h1 relative mt-32 hidden w-full text-center font-bold text-white-50 md:block">
           Introducing the Cortex Hackathon
-        </p>
+        </h1>
         <p className="h1 relative mt-32 w-full text-center text-6xl font-bold text-white-50 md:hidden">
           Cortex Hackathon
         </p>

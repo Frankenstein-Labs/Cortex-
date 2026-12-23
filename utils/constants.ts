@@ -1,10 +1,5 @@
 import { PricingTierData } from "@/types/pricing";
-import {
-  DiscordLogo,
-  GitHubLogo,
-  LinkedInLogo,
-  TwitterLogo,
-} from "@/components/ui/icons";
+import { GitHubLogo } from "@/components/ui/icons";
 
 export const TEST_MODE_ENABLED = ["true", "True", "TRUE"].includes(
   process.env.NEXT_PUBLIC_TEST_MODE_ENABLED ?? "",
@@ -33,7 +28,7 @@ export const getDownloadUrl = (osType: keyof typeof DOWNLOAD_URLS) => {
   return DOWNLOAD_URLS[osType] || null;
 };
 
-export const CONTACT_EMAIL = "hello@cortex.dev";
+export const CONTACT_EMAIL = "Coumbassaabdoulaye98@gmail.com";
 
 const NEXT_PUBLIC_STRIPE_WAITLIST_PRICE_ID = "price_1PZ9X608N4O93LU5yqMbGDtu";
 const NEXT_PUBLIC_STRIPE_WAITLIST_PRICE_ID_TEST =
@@ -167,7 +162,9 @@ export const PRICING_TIERS: {
   ],
 };
 
-export const footerSections = [
+type FooterLink = { text: string; href: string; target?: string };
+
+export const footerSections: { title: string; links: FooterLink[] }[] = [
   {
     title: "Company",
     links: [
@@ -191,6 +188,18 @@ export const footerSections = [
         text: "Disclaimer",
         href: "/disclaimer",
       },
+      {
+        text: "Hackathon",
+        href: "/hackathon",
+      },
+      {
+        text: "Beta tester program",
+        href: "/programs/beta-tester",
+      },
+      {
+        text: "Open source program",
+        href: "/programs/oss-contributor-benefit",
+      },
     ],
   },
   {
@@ -213,6 +222,18 @@ export const footerSections = [
         text: "Changelog",
         href: "/changelog",
       },
+      {
+        text: "Beta download",
+        href: "/beta",
+      },
+      {
+        text: "Usage-based billing",
+        href: "/pay-as-you-go",
+      },
+      {
+        text: "Top up credits",
+        href: "/topup",
+      },
     ],
   },
   {
@@ -223,13 +244,16 @@ export const footerSections = [
         href: "/faq",
       },
       {
-        text: "Email",
-        href: "mailto:hello@cortex.dev",
+        text: "Troubleshooting",
+        href: "/troubleshooting",
       },
       {
-        text: "Discord",
-        href: "https://discord.gg/7QMraJUsQt",
-        target: "_blank",
+        text: "Cortex Creator troubleshooting",
+        href: "/creator-troubleshooting",
+      },
+      {
+        text: "Email",
+        href: "mailto:Coumbassaabdoulaye98@gmail.com",
       },
     ],
   },
@@ -241,17 +265,5 @@ export const socialMediaLinks = [
   {
     icon: GitHubLogo,
     link: "https://github.com/Frankenstein-Labs/cortex-code",
-  },
-  {
-    icon: DiscordLogo,
-    link: "https://discord.gg/AKy5FmqCkF",
-  },
-  {
-    icon: TwitterLogo,
-    link: "https://x.com/trypearai",
-  },
-  {
-    icon: LinkedInLogo,
-    link: "https://www.linkedin.com/company/trypearai",
   },
 ];
