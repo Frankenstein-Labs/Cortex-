@@ -4,7 +4,8 @@ import { constructMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = constructMetadata({
   title: "Documentation",
-  description: "Guides, references and contributor resources for Cortex.",
+  description:
+    "Install Cortex, connect an AI model, work with AI chat in the editor, and learn how to contribute to the open source project.",
   canonical: "/docs",
 });
 

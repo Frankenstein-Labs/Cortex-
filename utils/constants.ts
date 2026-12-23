@@ -191,6 +191,18 @@ export const footerSections = [
         text: "Disclaimer",
         href: "/disclaimer",
       },
+      {
+        text: "Hackathon",
+        href: "/hackathon",
+      },
+      {
+        text: "Beta tester program",
+        href: "/programs/beta-tester",
+      },
+      {
+        text: "Open source program",
+        href: "/programs/oss-contributor-benefit",
+      },
     ],
   },
   {
@@ -213,6 +225,18 @@ export const footerSections = [
         text: "Changelog",
         href: "/changelog",
       },
+      {
+        text: "Beta download",
+        href: "/beta",
+      },
+      {
+        text: "Usage-based billing",
+        href: "/pay-as-you-go",
+      },
+      {
+        text: "Top up credits",
+        href: "/topup",
+      },
     ],
   },
   {
@@ -221,6 +245,14 @@ export const footerSections = [
       {
         text: "FAQ",
         href: "/faq",
+      },
+      {
+        text: "Troubleshooting",
+        href: "/troubleshooting",
+      },
+      {
+        text: "Cortex Creator troubleshooting",
+        href: "/creator-troubleshooting",
       },
       {
         text: "Email",

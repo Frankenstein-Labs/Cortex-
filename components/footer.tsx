@@ -14,6 +14,18 @@ export default function Footer() {
               <CortexLogo className="text-white h-9 w-9" />
             </Link>
             <p className="mb-2 text-[#808080]">Make What Excites.</p>
+            <p className="mb-2 text-[#808080]">
+              Cortex is a project of{" "}
+              <a
+                className="text-white-50 underline hover:text-white-50/80"
+                href="https://github.com/Frankenstein-Labs"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Frankenstein-Labs
+              </a>
+              .
+            </p>
             <p className="mb-4 text-[#808080] sm:mb-2">
               * For more information about how integrations are built into
               Cortex, see{" "}
@@ -68,7 +80,8 @@ export default function Footer() {
 
           {/* Copyright */}
           <span className="text-base text-[#808080]">
-            &copy; {new Date().getFullYear()} Cortex - All rights reserved.
+            &copy; {new Date().getFullYear()} Cortex by Frankenstein-Labs - All
+            rights reserved.
           </span>
         </div>
       </div>

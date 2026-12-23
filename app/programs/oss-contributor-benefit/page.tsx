@@ -168,9 +168,9 @@ const OSSContribution: React.FC = () => {
       <div className="w-full px-6">
         <section className="mx-auto mb-[68px] mt-[122px] flex max-w-[1049px] flex-col">
           <div className="mb-16 flex flex-col gap-5">
-            <h2 className="text-[44px] font-semibold text-black">
+            <h1 className="text-[44px] font-semibold text-black">
               Join the Cortex OSS Contributor Program!
-            </h2>
+            </h1>
             <p className="text-xl text-[#666666]">
               Cortex is proudly open source, driven by an amazing community
               working together to help anyone build software. Whether

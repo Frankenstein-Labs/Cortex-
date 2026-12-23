@@ -89,9 +89,9 @@ const FAQComponent: React.FC = () => {
         <section className="mx-auto mb-[68px] mt-[122px] flex max-w-[1049px] flex-col">
           <div className="mb-16 flex flex-col gap-10">
             <div className="flex flex-col gap-5">
-              <h2 className="text-[44px] font-semibold text-black">
+              <h1 className="text-[44px] font-semibold text-black">
                 Frequently Asked Questions
-              </h2>
+              </h1>
               <p className="text-xl text-[#666666]">
                 Can&apos;t find the answer you&apos;re looking for? Ask us
                 directly in our{" "}

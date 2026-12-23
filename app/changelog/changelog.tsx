@@ -344,7 +344,7 @@ const updates: ChangelogEntry[] = [
               /v0
             </span>{" "}
             create a <span className="font-mono">v0</span> component link
-            directly from pearai
+            directly from Cortex
           </li>
           <li className="">Auto Updating for Mac 📦</li>
           <li className="">Cortex Theme</li>

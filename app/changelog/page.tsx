@@ -4,8 +4,9 @@ import { TimelineItem } from "./timeline";
 import { constructMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Change Logs",
-  description: "The change logs for Cortex.",
+  title: "Cortex changelog",
+  description:
+    "Release notes for Cortex: new AI features, editor improvements and fixes shipped in each version.",
   canonical: "/changelog",
 });
 

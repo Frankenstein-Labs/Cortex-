@@ -4,12 +4,12 @@ const TroubleshootingPage: React.FC = () => {
   return (
     <section className="mx-auto mt-36 flex w-full flex-col items-center px-4">
       <div className="mb-16 text-center">
-        <h2
+        <h1
           className="mb-4 whitespace-pre-line text-3xl font-bold text-primary-700"
           data-aos="fade-up"
         >
           Troubleshooting
-        </h2>
+        </h1>
         <p
           className="whitespace-pre-line text-base text-gray-600"
           data-aos="fade-up"

@@ -3,7 +3,8 @@ import { constructMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = constructMetadata({
   title: "Disclaimer",
-  description: "Disclaimer for Cortex.",
+  description:
+    "Disclaimer for the Cortex website and the Cortex code editor published by Frankenstein-Labs.",
   canonical: "/disclaimer",
 });
 

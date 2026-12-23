@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Subscription Upgrade Success",
+  robots: { index: false, follow: false },
   description: "Page for successful checkout of annual subscription upgrade",
 };
 
