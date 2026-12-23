@@ -26,7 +26,7 @@ export function OrganizationJsonLd() {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: SITE_ORG,
-        url: SITE_ORG_URL,
+        url: siteUrl,
         description:
           "Frankenstein-Labs builds Cortex, an AI coding platform and open source code editor.",
         founder: { "@type": "Person", name: SITE_CREATOR },
