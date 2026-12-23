@@ -28,7 +28,7 @@ const faqData: FAQItem[] = [
         <Link
           target="_blank"
           className="underline underline-offset-4"
-          href="https://github.com/trypear/pearai-submodule/tree/main/core/indexing"
+          href="https://github.com/Frankenstein-Labs/cortex-code"
         >
           source
         </Link>
@@ -93,18 +93,13 @@ const FAQComponent: React.FC = () => {
                 Frequently Asked Questions
               </h1>
               <p className="text-xl text-[#666666]">
-                Can&apos;t find the answer you&apos;re looking for? Ask us
-                directly in our{" "}
-                <Link
+                Can&apos;t find the answer you&apos;re looking for? Write to us
+                at
+                <a
+                  href="mailto:Coumbassaabdoulaye98@gmail.com"
                   className="underline"
-                  target="_blank"
-                  href="https://discord.gg/AKy5FmqCkF"
                 >
-                  Discord
-                </Link>{" "}
-                or through{" "}
-                <a href="mailto:hello@cortex.dev" className="underline">
-                  email
+                  Coumbassaabdoulaye98@gmail.com
                 </a>
                 .
               </p>

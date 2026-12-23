@@ -15,29 +15,17 @@ const ChangeLog: React.FC = () => {
     <div className="mx-auto mb-32 mt-36 min-h-screen px-10">
       <h1 className="mb-10 text-5xl font-bold text-primary-700">Change Logs</h1>
       <span className="inline-block rounded-full bg-primary-200 px-4 py-2 text-sm font-medium text-primary-900">
-        Only major version updates are shown here. For most recent updates,
-        please see{" "}
+        Only major version updates are shown here. For the most recent update,
+        please see the
         <a
-          href="https://discord.com/invite/7QMraJUsQt"
+          href="https://github.com/Frankenstein-Labs/cortex-code/commits"
           className="text-black-100 font-bold hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          #releases
-        </a>{" "}
-        channel in{" "}
-        <a
-          href="https://discord.com/invite/7QMraJUsQt"
-          className="text-black-100 font-bold hover:underline"
-        >
-          Discord
-        </a>{" "}
-        or our{" "}
-        <a
-          href="https://github.com/trypear"
-          className="text-black-100 font-bold hover:underline"
-        >
-          github commits
-        </a>{" "}
-        in various repos.
+          commit history
+        </a>
+        of the Cortex repository.
       </span>
       <main>
         <section>

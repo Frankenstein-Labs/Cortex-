@@ -14,20 +14,17 @@ const TroubleshootingPage: React.FC = () => {
           className="whitespace-pre-line text-base text-gray-600"
           data-aos="fade-up"
         >
-          If you are experiencing issues, please join our Discord server for
-          support.
+          If you are experiencing issues, write to us and include your operating
+          system, the Cortex version and a short description of the problem.
           <br />
-          Once in the server, you can message us for assistance and we&apos;ll
-          help you immediately!
+          We answer as quickly as we can.
         </p>
         <div className="mt-8">
           <a
-            href="https://discord.gg/7QMraJUsQt"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="mailto:Coumbassaabdoulaye98@gmail.com"
             className="text-white inline-block rounded bg-primary-600 px-6 py-3 font-normal shadow-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-opacity-50"
           >
-            Join Cortex Discord
+            Email Cortex support
           </a>
         </div>
       </div>

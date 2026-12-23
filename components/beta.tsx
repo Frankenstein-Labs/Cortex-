@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Footer from "@/components/footer";
 import CTA from "./cta";
 import { Button } from "./ui/button";
@@ -20,15 +19,14 @@ const Beta: React.FC<BetaProps> = ({ user }) => {
               Download Cortex Beta Version
             </h1>
             <p className="text-xl text-[#666666]">
-              Try out the latest beta version of Cortex and let us know what you
-              think in{" "}
-              <Link
+              Try out the latest beta version of Cortex and tell us what you
+              think at
+              <a
                 className="underline"
-                target="_blank"
-                href="https://discord.gg/AKy5FmqCkF"
+                href="mailto:Coumbassaabdoulaye98@gmail.com"
               >
-                Discord
-              </Link>
+                Coumbassaabdoulaye98@gmail.com
+              </a>
               .
             </p>
           </div>

@@ -38,7 +38,7 @@ const faqData: FAQItem[] = [
               Solving needed tickets listed in our Sprint board{" "}
               <a
                 className="text-primary-700 underline"
-                href="https://github.com/orgs/trypear/projects"
+                href="https://github.com/Frankenstein-Labs/cortex-code/issues"
                 target="_blank"
                 rel="noopener"
               >
@@ -69,7 +69,7 @@ const faqData: FAQItem[] = [
               bounty amount. View bounty-based tickets{" "}
               <a
                 className="text-primary-700 underline"
-                href="https://github.com/orgs/trypear/projects/14"
+                href="https://github.com/Frankenstein-Labs/cortex-code/issues"
                 target="_blank"
                 rel="noopener"
               >

@@ -43,11 +43,7 @@ const Navigation: React.FC = () => {
       path: "https://github.com/Frankenstein-Labs/cortex-code",
       isExternal: true,
     },
-    {
-      label: "Discord",
-      path: "https://discord.gg/AKy5FmqCkF",
-      isExternal: true,
-    },
+
     {
       label: "Download",
       path: "/pricing",

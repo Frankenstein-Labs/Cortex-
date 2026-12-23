@@ -159,14 +159,12 @@ export default function CreatorTroubleshooting() {
             Cortex, then Cortex Creator should work!
             <br />
             If you&apos;re still experiencing issues, please contact Cortex
-            Support on{" "}
+            Support at
             <a
               className="text-blue-500 hover:underline"
-              href="https://discord.gg/avc2y2Kqsa"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:Coumbassaabdoulaye98@gmail.com"
             >
-              Discord
+              Coumbassaabdoulaye98@gmail.com
             </a>
             .
           </p>

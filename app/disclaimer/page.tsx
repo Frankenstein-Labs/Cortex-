@@ -85,10 +85,10 @@ export default function Disclaimer() {
             If you have any questions, or would like to contact us regarding how
             your logo or branding is used, please email us at{" "}
             <a
-              href="mailto:hello@cortex.dev"
+              href="mailto:Coumbassaabdoulaye98@gmail.com"
               className="text-primary-700 underline hover:text-primary-700/90"
             >
-              hello@cortex.dev
+              Coumbassaabdoulaye98@gmail.com
             </a>
             .
           </p>
