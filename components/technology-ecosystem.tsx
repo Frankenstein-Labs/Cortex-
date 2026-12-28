@@ -130,7 +130,7 @@ export default function TechnologyEcosystem() {
                       src={`https://cdn.simpleicons.org/${brand.slug}`}
                       alt=""
                       loading="lazy"
-                      className="max-h-8 max-w-8 object-contain opacity-80 transition group-hover:opacity-100 dark:invert"
+                      className="max-h-8 max-w-8 object-contain opacity-80 transition group-hover:opacity-100 dark:opacity-90"
                     />
                   </span>
                   <span className="text-sm font-medium text-neutral-800 dark:text-neutral-100">
