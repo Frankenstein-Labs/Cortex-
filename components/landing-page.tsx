@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import CortexCliCard from "./cortex-cli-card";
 import CortexEditorGallery from "./cortex-editor-gallery";
+import TechnologyEcosystem from "./technology-ecosystem";
 
 const ecosystemCards = [
   "TypeScript",
@@ -203,6 +204,8 @@ export default function LandingPage() {
           ))}
         </div>
       </section>
+
+      <TechnologyEcosystem />
 
       {/* Feature Stack — 4 Large Alternating Cards (exact cursor.com 24-col rhythm) */}
       <section
