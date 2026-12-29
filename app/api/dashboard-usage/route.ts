@@ -17,6 +17,16 @@ const getDashboardUsage = async (request: NextRequest) => {
       );
     }
 
+    if (!process.env.PEARAI_SERVER_URL) {
+      return NextResponse.json(
+        {
+          error: "Usage service is not configured",
+          detail: "PEARAI_SERVER_URL is missing from this environment",
+        },
+        { status: 503 },
+      );
+    }
+
     const token = session.access_token;
     const res = await fetch(`${process.env.PEARAI_SERVER_URL}/get-usage`, {
       method: "GET",
