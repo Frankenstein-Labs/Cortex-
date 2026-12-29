@@ -188,7 +188,7 @@ export function SidebarContent({
   return (
     <div
       className={cn(
-        "flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4",
+        "cx-scroll flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4",
         className,
       )}
       {...props}
