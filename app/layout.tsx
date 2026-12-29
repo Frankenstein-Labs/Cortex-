@@ -5,6 +5,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { PHProvider } from "./providers";
 import Header from "@/components/header";
+import HeaderGate from "@/components/header-gate";
 import { Toaster } from "@/components/ui/sonner";
 import dynamic from "next/dynamic";
 import { Analytics } from "@vercel/analytics/react";
@@ -43,7 +44,9 @@ export default function RootLayout({
             <WebSiteJsonLd />
             <PostHogPageView />
             <div className="flex min-h-screen flex-col overflow-hidden">
-              <Header />
+              <HeaderGate>
+                <Header />
+              </HeaderGate>
               {children}
               <Toaster position="bottom-right" richColors />
               <Analytics />

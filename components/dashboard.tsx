@@ -131,35 +131,37 @@ export default function DashboardPage({
   }, [handleCallbackForApp, getUserRequestsUsage]);
 
   return (
-    <section className="relative">
-      <div className="mx-auto max-w-full overflow-auto p-4 pt-24 sm:p-8 md:p-16 md:pt-28 lg:px-32">
-        <div className="bg-background p-4 text-foreground sm:p-6">
-          <div className="mb-6">
-            <h1 className="text-4xl font-bold">Dashboard</h1>
-            <p className="text-muted-foreground">
-              Manage your account, billing, and preferences.
-            </p>
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ProfileCard user={user} />
-            {subscription ? (
-              <SubscriptionCard
-                subscription={subscription}
-                usage={usage}
-                openAppQueryParams={openAppQueryParams}
-                user={user}
-                loading={loading}
-              />
-            ) : (
-              <FreeTrialCard
-                loading={loading}
-                usage={usage}
-                openAppQueryParams={openAppQueryParams}
-              />
-            )}
-          </div>
+    <div>
+      <div className="mb-8">
+        <h1 className="text-[26px] font-semibold tracking-tight text-ink">
+          Your Profile
+        </h1>
+        <p className="mt-1 text-[14px] text-ink-secondary">
+          Manage your account, billing and preferences.
+        </p>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div id="usage" className="scroll-mt-24">
+          <ProfileCard user={user} />
+        </div>
+        <div id="billing" className="scroll-mt-24">
+          {subscription ? (
+            <SubscriptionCard
+              subscription={subscription}
+              usage={usage}
+              openAppQueryParams={openAppQueryParams}
+              user={user}
+              loading={loading}
+            />
+          ) : (
+            <FreeTrialCard
+              loading={loading}
+              usage={usage}
+              openAppQueryParams={openAppQueryParams}
+            />
+          )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
