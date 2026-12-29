@@ -87,7 +87,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Request Logs",
         href: "/dashboard/logs",
         icon: ScrollText,
-        status: "planned",
+        status: "beta",
       },
     ],
   },
