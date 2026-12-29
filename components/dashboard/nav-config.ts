@@ -124,7 +124,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Repository Explorer",
         href: "/dashboard/projects/demo/code",
         icon: FolderTree,
-        status: "planned",
+        status: "beta",
       },
       {
         label: "Code Studio",
