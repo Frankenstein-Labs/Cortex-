@@ -56,14 +56,19 @@ export async function signinWithOAuth(
 ) {
   const supabase = createClient();
 
-  const redirectToUrl = callbackForDesktopApp
-    ? `${getURL()}/auth/callback?callback=${callbackForDesktopApp}`
-    : `${getURL()}/auth/callback`;
+  const normalizedCallback = Array.isArray(callbackForDesktopApp)
+    ? callbackForDesktopApp[0]
+    : callbackForDesktopApp;
+
+  const redirectToUrl = new URL("/auth/callback", getURL());
+  if (normalizedCallback) {
+    redirectToUrl.searchParams.set("callback", normalizedCallback);
+  }
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider,
     options: {
-      redirectTo: redirectToUrl,
+      redirectTo: redirectToUrl.toString(),
     },
   });
 

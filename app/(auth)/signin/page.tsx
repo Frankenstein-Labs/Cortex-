@@ -3,7 +3,6 @@ import { createClient } from "@/utils/supabase/server";
 import SignInComponent from "@/components/auth/signin";
 import { constructMetadata } from "@/lib/utils";
 import { Metadata } from "next/types";
-import { toast } from "sonner";
 
 export const metadata: Metadata = constructMetadata({
   title: "Sign In",
@@ -13,7 +12,7 @@ export const metadata: Metadata = constructMetadata({
 
 interface SignInProps {
   searchParams: {
-    callback?: string;
+    callback?: string | string[];
     [key: string]: string | string[] | undefined;
   };
 }
@@ -23,11 +22,13 @@ export default async function SignIn({ searchParams }: SignInProps) {
   const { data } = await supabase.auth.getUser();
 
   if (data?.user) {
-    if (searchParams.callback?.includes("://cortex.dev/auth")) {
-      // Redirect to dashboard page with callback for desktop app
-      redirect("/dashboard?callback=" + searchParams.callback);
+    const callback = Array.isArray(searchParams.callback)
+      ? searchParams.callback[0]
+      : searchParams.callback;
+    if (callback) {
+      redirect(`/dashboard?callback=${encodeURIComponent(callback)}`);
     } else {
-      redirect("/");
+      redirect("/dashboard");
     }
   }
   return (

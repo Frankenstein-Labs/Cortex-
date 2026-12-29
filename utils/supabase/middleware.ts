@@ -8,6 +8,22 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  const pendingCookies = new Map<
+    string,
+    { name: string; value: string; options: CookieOptions }
+  >();
+
+  const rebuildResponse = () => {
+    response = NextResponse.next({
+      request: {
+        headers: request.headers,
+      },
+    });
+    pendingCookies.forEach(({ name, value, options }) => {
+      response.cookies.set({ name, value, ...options });
+    });
+  };
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -22,16 +38,8 @@ export async function updateSession(request: NextRequest) {
             value,
             ...options,
           });
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          });
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          });
+          pendingCookies.set(name, { name, value, options });
+          rebuildResponse();
         },
         remove(name: string, options: CookieOptions) {
           request.cookies.set({
@@ -39,22 +47,17 @@ export async function updateSession(request: NextRequest) {
             value: "",
             ...options,
           });
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          });
-          response.cookies.set({
-            name,
-            value: "",
-            ...options,
-          });
+          pendingCookies.set(name, { name, value: "", options });
+          rebuildResponse();
         },
       },
     },
   );
 
-  await supabase.auth.getUser();
+  // Validates the user and safely refreshes the session when needed.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  return response;
+  return { response, user };
 }

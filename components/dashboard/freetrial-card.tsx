@@ -18,7 +18,7 @@ type FreeTrialCardProps = {
   loading: boolean;
 };
 
-const DEFAULT_OPEN_APP_CALLBACK = "pearai://cortex.dev/auth";
+const DEFAULT_OPEN_APP_CALLBACK = "cortex://cortex.dev/auth";
 const DEFAULT_FREE_TRIAL_MAX_QUOTA = 50; // Sync with "FREE_TRIAL_MAX_QUOTA" env var from server
 
 export default function FreeTrialCard({

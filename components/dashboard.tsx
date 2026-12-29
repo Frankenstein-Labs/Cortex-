@@ -2,7 +2,7 @@
 
 import { User } from "@supabase/supabase-js";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Subscription } from "@/types/subscription";
 import { toast } from "sonner";
 import ProfileCard from "@/components/dashboard/profile-card";
@@ -33,6 +33,7 @@ export default function DashboardPage({
 }: DashboardPageProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const handledCallbackRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [usage, setUsage] = useState<UsageType>({
     percent_credit_used: null,
@@ -43,14 +44,15 @@ export default function DashboardPage({
 
   const handleCallbackForApp = useCallback(async () => {
     const callback = searchParams?.get("callback");
-    if (!callback) return;
+    if (!callback || handledCallbackRef.current) return;
+    handledCallbackRef.current = true;
 
     try {
-      const decodedCallback = decodeURIComponent(callback);
-      const callbackUrl = new URL(decodedCallback);
+      // searchParams.get() already decodes the query value once.
+      const callbackUrl = new URL(callback);
 
       if (!isAllowedUrl(callbackUrl)) {
-        throw new UnsafeUrlError(decodedCallback);
+        throw new UnsafeUrlError(callback);
       }
 
       const newSearchParams = new URLSearchParams(callbackUrl.search);
@@ -72,7 +74,11 @@ export default function DashboardPage({
         throw new UnsafeUrlError(openAppUrl);
       }
 
-      router.push(openAppUrl);
+      if (finalUrl.origin === window.location.origin) {
+        router.push(`${finalUrl.pathname}${finalUrl.search}${finalUrl.hash}`);
+      } else {
+        window.location.href = openAppUrl;
+      }
     } catch (error) {
       if (error instanceof UnsafeUrlError) {
         console.error(error.message);

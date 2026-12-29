@@ -10,7 +10,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { constructMetadata } from "@/lib/utils";
+import { constructMetadata, isNextRedirectError } from "@/lib/utils";
 import {
   UpdatePasswordFormData,
   updatePasswordSchema,
@@ -59,6 +59,9 @@ const UpdatePasswordForm = () => {
         form.reset();
       }
     } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
       setErrorMessage("An unexpected error occurred. Please try again.");
     }
   };

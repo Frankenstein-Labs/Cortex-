@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "./utils/supabase/middleware";
-import { createClient } from "@/utils/supabase/server";
 import { CORS_HEADERS, readBearerToken } from "./utils/cors";
 
 export async function middleware(request: NextRequest) {
@@ -12,8 +11,8 @@ export async function middleware(request: NextRequest) {
     return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
   }
 
-  // update the session as before
-  const response = await updateSession(request);
+  // Update the session safely and attach any refreshed cookies to `response`.
+  const { response, user } = await updateSession(request);
 
   // Check if the route should be protected
   const protectedPaths = ["/api"];
@@ -32,16 +31,9 @@ export async function middleware(request: NextRequest) {
       request.headers.get("authorization"),
     );
 
-    if (!hasBearerToken) {
-      const supabase = createClient();
-      const {
-        data: { session },
-      } = await supabase.auth.refreshSession();
-
-      if (!session) {
-        // redirect to login page if no session
-        return NextResponse.redirect(new URL("/signin", request.url));
-      }
+    if (!hasBearerToken && !user) {
+      // redirect to login page if no session
+      return NextResponse.redirect(new URL("/signin", request.url));
     }
   }
 

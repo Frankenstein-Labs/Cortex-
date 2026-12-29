@@ -73,6 +73,48 @@ export function isAllowedUrl(url: URL): boolean {
   return true;
 }
 
+export function getSafeRedirectPath(
+  path: string | null | undefined,
+  fallback = "/dashboard",
+): string {
+  if (
+    !path ||
+    !path.startsWith("/") ||
+    path.startsWith("//") ||
+    path.startsWith("/\\")
+  ) {
+    return fallback;
+  }
+  return path;
+}
+
+export function getRequestOrigin(request: Request): string {
+  const { origin } = new URL(request.url);
+  if (process.env.NODE_ENV === "development") {
+    return origin;
+  }
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  if (!forwardedHost) {
+    return origin;
+  }
+  const forwardedProto =
+    request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+  return `${forwardedProto}://${forwardedHost}`;
+}
+
+export function isNextRedirectError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string" &&
+    (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+  );
+}
+
 export const constructMetadata = ({
   title,
   description = defaultMetadata.description,

@@ -46,7 +46,7 @@ type SubscriptionCardProps = {
   loading: boolean;
 };
 
-const DEFAULT_OPEN_APP_CALLBACK = "pearai://cortex.dev/auth";
+const DEFAULT_OPEN_APP_CALLBACK = "cortex://cortex.dev/auth";
 
 export default function SubscriptionCard({
   subscription,
