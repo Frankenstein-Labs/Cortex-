@@ -11,8 +11,29 @@ export async function middleware(request: NextRequest) {
     return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
   }
 
+  // Supabase redirects to the project's Site URL when the requested
+  // `redirect_to` is not allow-listed, which drops the PKCE `code` (or an email
+  // confirmation `token_hash`) on whatever page is the site root. Forward those
+  // params to the code-exchange route so the visitor still gets a session.
+  const { pathname, searchParams } = request.nextUrl;
+  const carriesAuthResult =
+    searchParams.has("code") ||
+    (searchParams.has("token_hash") && searchParams.has("type")) ||
+    searchParams.has("error_description");
+  const shouldRecoverAuthResult =
+    carriesAuthResult &&
+    request.method === "GET" &&
+    !isApiRoute &&
+    !pathname.startsWith("/auth/");
+
   // Update the session safely and attach any refreshed cookies to `response`.
   const { response, user } = await updateSession(request);
+
+  if (shouldRecoverAuthResult && !user) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
 
   // Check if the route should be protected
   const protectedPaths = ["/api"];

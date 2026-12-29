@@ -10,11 +10,12 @@ import {
   Session,
 } from "@supabase/supabase-js";
 import { UpdatePasswordFormData } from "@/utils/form-schema";
-import { getURL } from "@/lib/utils";
+import { getURL, getSafeRedirectPath } from "@/lib/utils";
 
 export async function signin(
   formData: FormData,
   callbackForDesktopApp: string,
+  next = "/dashboard",
 ) {
   const supabase = createClient();
 
@@ -38,7 +39,7 @@ export async function signin(
       `/dashboard?callback=${encodeURIComponent(callbackForDesktopApp)}`,
     );
   }
-  redirect(`/dashboard`);
+  redirect(getSafeRedirectPath(next));
 }
 
 // Flow: User signs up with email and password
@@ -53,6 +54,7 @@ export async function signin(
 export async function signinWithOAuth(
   provider: Provider,
   callbackForDesktopApp: string | string[] = "",
+  next = "/dashboard",
 ) {
   const supabase = createClient();
 
@@ -64,6 +66,7 @@ export async function signinWithOAuth(
   if (normalizedCallback) {
     redirectToUrl.searchParams.set("callback", normalizedCallback);
   }
+  redirectToUrl.searchParams.set("next", getSafeRedirectPath(next));
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider,

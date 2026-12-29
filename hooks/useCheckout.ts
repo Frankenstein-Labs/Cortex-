@@ -10,7 +10,7 @@ export const useCheckout = (user: User | null) => {
   const handleCheckout = async (priceId: string) => {
     if (!user) {
       toast.error("Please log in to subscribe to this plan.");
-      router.push("/signin");
+      router.push("/signin?next=/pricing");
       return;
     }
 
