@@ -118,7 +118,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Projects",
         href: "/dashboard/projects",
         icon: FolderKanban,
-        status: "planned",
+        status: "beta",
       },
       {
         label: "Repository Explorer",
