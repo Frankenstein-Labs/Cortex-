@@ -112,7 +112,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Agent Sessions",
         href: "/dashboard/cloud/sessions",
         icon: SquareTerminal,
-        status: "planned",
+        status: "beta",
       },
       {
         label: "Projects",
@@ -184,7 +184,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Execution History",
         href: "/dashboard/executions",
         icon: History,
-        status: "planned",
+        status: "beta",
       },
     ],
   },
@@ -240,7 +240,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Team Members",
         href: "/dashboard/organization/members",
         icon: Users,
-        status: "planned",
+        status: "beta",
       },
       {
         label: "Organizations",
