@@ -14,6 +14,10 @@ const nextConfig = {
 // next.config.js
 const nextConfiguration = {
   ...nextConfig,
+  // The setup page reads the migration files at runtime to display them.
+  outputFileTracingIncludes: {
+    "/dashboard/setup": ["./supabase/migrations/*.sql"],
+  },
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,

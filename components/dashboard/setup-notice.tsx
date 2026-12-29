@@ -1,4 +1,5 @@
-import { Database } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Database } from "lucide-react";
 
 export default function SetupNotice({
   title,
@@ -31,6 +32,13 @@ export default function SetupNotice({
               </li>
             ))}
           </ol>
+          <Link
+            href="/dashboard/setup"
+            className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-brand hover:text-brand-hover"
+          >
+            Open the setup guide
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </div>
     </div>
