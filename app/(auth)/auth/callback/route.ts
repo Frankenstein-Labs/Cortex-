@@ -1,54 +1,94 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { type CookieOptions, createServerClient } from "@supabase/ssr";
+import { type EmailOtpType } from "@supabase/supabase-js";
+import { getRequestOrigin, getSafeRedirectPath } from "@/lib/utils";
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const redirectOrigin = getRequestOrigin(request);
   const code = searchParams.get("code");
-  // if callback in param, means we should redirect to desktop pearai app instead and ignore "next"
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type") as EmailOtpType | null;
+  // If callback is present, pass it to /dashboard so the client hands tokens to the desktop app.
   const callback = searchParams.get("callback");
-  // if "next" is in param, use it as the redirect URL
-  const next = searchParams.get("next") ?? "/dashboard";
+  const next = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
   let authError = "";
 
-  if (code) {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value;
-          },
-          set(name: string, value: string, options: CookieOptions) {
+  const cookieStore = cookies();
+  const pendingCookies = new Map<
+    string,
+    { name: string; value: string; options: CookieOptions }
+  >();
+
+  const redirectWithCookies = (url: URL | string) => {
+    const response = NextResponse.redirect(url);
+    pendingCookies.forEach(({ name, value, options }) => {
+      response.cookies.set({ name, value, ...options });
+    });
+    return response;
+  };
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          pendingCookies.set(name, { name, value, options });
+          try {
             cookieStore.set({ name, value, ...options });
-          },
-          remove(name: string, options: CookieOptions) {
-            cookieStore.delete({ name, ...options });
-          },
+          } catch {
+            // Cookies are explicitly copied onto the redirect response below.
+          }
+        },
+        remove(name: string, options: CookieOptions) {
+          pendingCookies.set(name, { name, value: "", options });
+          try {
+            cookieStore.set({ name, value: "", ...options });
+          } catch {
+            // Cookies are explicitly copied onto the redirect response below.
+          }
         },
       },
-    );
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    },
+  );
+
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const response = NextResponse.redirect(`${origin}${next}`);
-      if (callback && data) {
-        // if login in from desktop app
-        return NextResponse.redirect(
-          `${origin}${next}?callback=${encodeURIComponent(callback)}`,
-        );
+      const targetUrl = new URL(next, redirectOrigin);
+      if (callback) {
+        targetUrl.searchParams.set("callback", callback);
       }
-      return response;
+      return redirectWithCookies(targetUrl);
     }
-    authError =
-      error?.message ?? "Error during code exchange for oauth session";
+    authError = error.message || "Error during code exchange for oauth session";
+  } else if (tokenHash && type) {
+    const { error } = await supabase.auth.verifyOtp({
+      type,
+      token_hash: tokenHash,
+    });
+    if (!error) {
+      const targetUrl = new URL(next, redirectOrigin);
+      if (callback) {
+        targetUrl.searchParams.set("callback", callback);
+      }
+      return redirectWithCookies(targetUrl);
+    }
+    authError = error.message || "Error verifying email confirmation link";
   } else {
-    authError = "No auth code in params";
+    authError =
+      searchParams.get("error_description") ||
+      searchParams.get("error") ||
+      "No auth code in params";
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(
-    `${origin}/auth/auth-code-error?error=${authError}`,
-  );
+  // Return the user to an error page with instructions.
+  const errorUrl = new URL("/auth/auth-code-error", redirectOrigin);
+  errorUrl.searchParams.set("error", authError);
+  return redirectWithCookies(errorUrl);
 }

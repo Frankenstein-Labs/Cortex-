@@ -21,6 +21,7 @@ import {
   ResetPasswordFormData,
   resetPasswordSchema,
 } from "@/utils/form-schema";
+import { isNextRedirectError } from "@/lib/utils";
 
 export default function ResetPassword() {
   const searchParams = useSearchParams();
@@ -67,6 +68,9 @@ export default function ResetPassword() {
       }
       // No need to handle success case as it will redirect
     } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
       setErrorMessage("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);

@@ -21,8 +21,17 @@ export async function getUserAndSubscription(): Promise<GetUserSubscriptionResul
       redirect: "/signin",
     };
   }
-  const { data: sessionData } = await supabase.auth.refreshSession();
-  const openAppQueryParams = `accessToken=${sessionData?.session?.access_token}&refreshToken=${sessionData?.session?.refresh_token}`;
+  // Do not call refreshSession() here: Server Components cannot persist rotated
+  // auth cookies. Middleware's updateSession() already refreshes tokens safely.
+  const { data: sessionData } = await supabase.auth.getSession();
+  const params = new URLSearchParams();
+  if (sessionData?.session?.access_token) {
+    params.set("accessToken", sessionData.session.access_token);
+  }
+  if (sessionData?.session?.refresh_token) {
+    params.set("refreshToken", sessionData.session.refresh_token);
+  }
+  const openAppQueryParams = params.toString();
 
   // Fetch the most recent user subscription data in case there are multiple
   const { data: subscriptionData, error } = await supabase
@@ -34,10 +43,10 @@ export async function getUserAndSubscription(): Promise<GetUserSubscriptionResul
     .eq("status", "active") // Ensure the status is active
     .order("current_period_end", { ascending: false })
     .limit(1)
-    .single();
+    .maybeSingle();
 
   if (error) {
-    console.error("Error fetching subscription data:" + error);
+    console.error("Error fetching subscription data:", error);
   }
 
   return {

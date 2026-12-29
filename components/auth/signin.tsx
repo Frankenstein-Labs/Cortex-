@@ -23,14 +23,24 @@ import {
 import { SignInFormData, signInSchema } from "@/utils/form-schema";
 import { useSearchParams } from "next/navigation";
 import { useToggle } from "@/hooks/useToggle";
+import { isNextRedirectError } from "@/lib/utils";
+
+const AUTH_MESSAGE_LABELS: Record<string, string> = {
+  "cannot-verify-otp":
+    "We couldn't verify your confirmation link. Please sign in or request a new link.",
+};
 
 export default function SignIn() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isOAuthSubmitting, setIsOAuthSubmitting] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string>();
   const captcha = useRef<HCaptcha>(null);
   const searchParams = useSearchParams();
   const callbackForDesktopApp = searchParams?.get("callback") ?? "";
+  const urlMessage = searchParams?.get("message");
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    urlMessage ? (AUTH_MESSAGE_LABELS[urlMessage] ?? urlMessage) : null,
+  );
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -63,6 +73,9 @@ export default function SignIn() {
         form.reset();
       }
     } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
       setErrorMessage("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -72,11 +85,17 @@ export default function SignIn() {
   };
 
   const handleOAuthSignIn = async (provider: Provider) => {
+    if (isOAuthSubmitting) return;
+    setIsOAuthSubmitting(true);
     setErrorMessage(null);
     try {
       await signinWithOAuth(provider, callbackForDesktopApp);
     } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
       setErrorMessage("An unexpected error occurred. Please try again.");
+      setIsOAuthSubmitting(false);
     }
   };
 
@@ -101,6 +120,7 @@ export default function SignIn() {
                 type="submit"
                 size="lg"
                 variant="authgroup"
+                disabled={isOAuthSubmitting}
                 className="relative flex w-full items-center rounded-md px-0"
               >
                 <GoogleLogoColored className="mx-1 h-4 w-4 shrink-0 text-primary-foreground" />
@@ -119,6 +139,7 @@ export default function SignIn() {
                     type="submit"
                     size="lg"
                     variant="authgroup"
+                    disabled={isOAuthSubmitting}
                     className="relative flex w-full items-center rounded-md px-0"
                   >
                     <GitHubLogo className="mx-1 h-4 w-4 shrink-0 text-ink-secondary" />
@@ -237,7 +258,11 @@ export default function SignIn() {
             <div className="mt-6 text-center text-muted-foreground">
               Don&apos;t have an account?{" "}
               <Link
-                href="/signup"
+                href={
+                  callbackForDesktopApp
+                    ? `/signup?callback=${encodeURIComponent(callbackForDesktopApp)}`
+                    : "/signup"
+                }
                 className="text-ink-soft transition duration-150 ease-in-out hover:text-primary-800"
               >
                 Sign up

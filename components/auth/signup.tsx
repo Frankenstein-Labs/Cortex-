@@ -19,16 +19,20 @@ import {
 } from "@/components/ui/form";
 import { signUpSchema, SignUpFormData } from "@/utils/form-schema";
 import { toast, Toaster } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToggle } from "@/hooks/useToggle";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
+import { isNextRedirectError } from "@/lib/utils";
 
 export default function SignUp() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOAuthSubmitting, setIsOAuthSubmitting] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captcha = useRef<HCaptcha>(null);
+  const searchParams = useSearchParams();
+  const callbackForDesktopApp = searchParams?.get("callback") ?? "";
   const form = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -75,13 +79,19 @@ export default function SignUp() {
         toast.error(result.error);
         return;
       }
-      toast.success(
-        "Account created successfully. Please check your email to verify your account.",
-      );
       form.reset();
       if (result?.needsConfirmation === false) {
-        router.push("/dashboard");
+        toast.success("Account created successfully. Redirecting...");
+        router.push(
+          callbackForDesktopApp
+            ? `/dashboard?callback=${encodeURIComponent(callbackForDesktopApp)}`
+            : "/dashboard",
+        );
+        router.refresh();
       } else {
+        toast.success(
+          "Account created successfully. Please check your email to verify your account.",
+        );
         router.push(`/verification?email=${encodeURIComponent(data.email)}`);
       }
     } catch (error) {
@@ -94,10 +104,16 @@ export default function SignUp() {
   };
 
   const handleOAuthSignUp = async (provider: Provider) => {
+    if (isOAuthSubmitting) return;
+    setIsOAuthSubmitting(true);
     try {
-      await signinWithOAuth(provider);
+      await signinWithOAuth(provider, callbackForDesktopApp);
     } catch (error) {
+      if (isNextRedirectError(error)) {
+        throw error;
+      }
       toast.error("An unexpected error occurred. Please try again.");
+      setIsOAuthSubmitting(false);
     }
   };
   const [isPasswordVisible, togglePasswordVisibility] = useToggle(false);
@@ -120,6 +136,7 @@ export default function SignUp() {
                 type="submit"
                 size="lg"
                 variant="authgroup"
+                disabled={isOAuthSubmitting}
                 className="relative flex w-full items-center rounded-md px-0"
               >
                 <GoogleLogoColored className="mx-1 h-4 w-4 shrink-0 text-primary-foreground" />
@@ -138,6 +155,7 @@ export default function SignUp() {
                     type="submit"
                     size="lg"
                     variant="authgroup"
+                    disabled={isOAuthSubmitting}
                     className="relative flex w-full items-center rounded-md px-0"
                   >
                     <GitHubLogo className="mx-1 h-4 w-4 shrink-0 text-ink-secondary" />
@@ -287,7 +305,11 @@ export default function SignUp() {
             <div className="mt-6 text-center text-muted-foreground">
               Already have an account?{" "}
               <Link
-                href="/signin"
+                href={
+                  callbackForDesktopApp
+                    ? `/signin?callback=${encodeURIComponent(callbackForDesktopApp)}`
+                    : "/signin"
+                }
                 className="text-ink-soft underline transition duration-150 ease-in-out hover:text-primary-800"
               >
                 Sign in
