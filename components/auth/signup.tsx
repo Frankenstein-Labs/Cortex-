@@ -25,14 +25,39 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToggle } from "@/hooks/useToggle";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { isNextRedirectError } from "@/lib/utils";
+import type { AuthProviders } from "@/lib/auth-providers";
 
-export default function SignUp() {
+const OAUTH_PROVIDERS = [
+  {
+    id: "google" as const,
+    label: "Google",
+    Icon: GoogleLogoColored,
+    iconClassName: "text-primary-foreground",
+  },
+  {
+    id: "github" as const,
+    label: "GitHub",
+    Icon: GitHubLogo,
+    iconClassName: "text-ink-secondary",
+  },
+];
+
+export default function SignUp({
+  next = "/dashboard",
+  providers,
+}: {
+  next?: string;
+  providers?: AuthProviders;
+}) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOAuthSubmitting, setIsOAuthSubmitting] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captcha = useRef<HCaptcha>(null);
   const searchParams = useSearchParams();
   const callbackForDesktopApp = searchParams?.get("callback") ?? "";
+  const availableProviders = OAUTH_PROVIDERS.filter(
+    (provider) => providers?.[provider.id] !== false,
+  );
   const form = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -85,7 +110,7 @@ export default function SignUp() {
         router.push(
           callbackForDesktopApp
             ? `/dashboard?callback=${encodeURIComponent(callbackForDesktopApp)}`
-            : "/dashboard",
+            : next,
         );
         router.refresh();
       } else {
@@ -107,7 +132,7 @@ export default function SignUp() {
     if (isOAuthSubmitting) return;
     setIsOAuthSubmitting(true);
     try {
-      await signinWithOAuth(provider, callbackForDesktopApp);
+      await signinWithOAuth(provider, callbackForDesktopApp, next);
     } catch (error) {
       if (isNextRedirectError(error)) {
         throw error;
@@ -126,44 +151,33 @@ export default function SignUp() {
             <h1 className="h1">Ready to build?</h1>
           </div>
           <div className="mx-auto max-w-sm">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleOAuthSignUp("google");
-              }}
-            >
-              <Button
-                type="submit"
-                size="lg"
-                variant="authgroup"
-                disabled={isOAuthSubmitting}
-                className="relative flex w-full items-center rounded-md px-0"
-              >
-                <GoogleLogoColored className="mx-1 h-4 w-4 shrink-0 text-primary-foreground" />
-                <span>Sign up with Google</span>
-              </Button>
-            </form>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleOAuthSignUp("github");
-              }}
-            >
-              <div className="-mx-3 flex flex-wrap">
-                <div className="mt-3 w-full px-3">
-                  <Button
-                    type="submit"
-                    size="lg"
-                    variant="authgroup"
-                    disabled={isOAuthSubmitting}
-                    className="relative flex w-full items-center rounded-md px-0"
-                  >
-                    <GitHubLogo className="mx-1 h-4 w-4 shrink-0 text-ink-secondary" />
-                    <span>Sign up with Github</span>
-                  </Button>
-                </div>
-              </div>
-            </form>
+            {availableProviders.map(
+              ({ id, label, Icon, iconClassName }, index) => (
+                <form
+                  key={id}
+                  className={index > 0 ? "-mx-3 flex flex-wrap" : undefined}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleOAuthSignUp(id);
+                  }}
+                >
+                  <div className={index > 0 ? "mt-3 w-full px-3" : undefined}>
+                    <Button
+                      type="submit"
+                      size="lg"
+                      variant="authgroup"
+                      disabled={isOAuthSubmitting}
+                      className="relative flex w-full items-center rounded-md px-0"
+                    >
+                      <Icon
+                        className={`mx-1 h-4 w-4 shrink-0 ${iconClassName}`}
+                      />
+                      <span>Sign up with {label}</span>
+                    </Button>
+                  </div>
+                </form>
+              ),
+            )}
             <div className="my-6 flex items-center">
               <div
                 className="mr-3 grow border-t border-dotted border-border"

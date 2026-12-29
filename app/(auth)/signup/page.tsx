@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import SignUpComponent from "@/components/auth/signup";
-import { constructMetadata } from "@/lib/utils";
+import { constructMetadata, getSafeRedirectPath } from "@/lib/utils";
+import { getEnabledAuthProviders } from "@/lib/auth-providers";
 import { Metadata } from "next/types";
 
 export const metadata: Metadata = constructMetadata({
@@ -13,6 +14,7 @@ export const metadata: Metadata = constructMetadata({
 interface SignUpProps {
   searchParams: {
     callback?: string | string[];
+    next?: string | string[];
     [key: string]: string | string[] | undefined;
   };
 }
@@ -20,6 +22,10 @@ interface SignUpProps {
 export default async function SignUp({ searchParams }: SignUpProps) {
   const supabase = createClient();
   const { data } = await supabase.auth.getUser();
+  const next = getSafeRedirectPath(
+    Array.isArray(searchParams.next) ? searchParams.next[0] : searchParams.next,
+    "/dashboard",
+  );
 
   if (data?.user) {
     const callback = Array.isArray(searchParams.callback)
@@ -28,11 +34,14 @@ export default async function SignUp({ searchParams }: SignUpProps) {
     if (callback) {
       redirect(`/dashboard?callback=${encodeURIComponent(callback)}`);
     }
-    redirect("/dashboard");
+    redirect(next);
   }
+
+  const providers = await getEnabledAuthProviders();
+
   return (
     <>
-      <SignUpComponent />
+      <SignUpComponent next={next} providers={providers} />
     </>
   );
 }
