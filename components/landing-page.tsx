@@ -3,15 +3,32 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import CortexCliCard from "./cortex-cli-card";
 import CortexEditorGallery from "./cortex-editor-gallery";
 
-const ecosystemCards = [
-  "TypeScript",
-  "Python",
-  "Rust",
-  "Go",
-  "Next.js",
-  "Git Workflows",
-  "Local & Cloud",
-  "Open Source",
+const trustedLogos = [
+  {
+    name: "Supabase",
+    light: "/images/logos/supabase-light.svg",
+    dark: "/images/logos/supabase-dark.svg",
+  },
+  {
+    name: "GitHub",
+    light: "/images/logos/github-light.svg",
+    dark: "/images/logos/github-dark.svg",
+  },
+  {
+    name: "Vercel",
+    light: "/images/logos/vercel-light.svg",
+    dark: "/images/logos/vercel-dark.svg",
+  },
+  {
+    name: "Holberton",
+    light: "/images/logos/holberton.svg",
+    dark: "/images/logos/holberton.svg",
+  },
+  {
+    name: "GitLab",
+    light: "/images/logos/gitlab-light.svg",
+    dark: "/images/logos/gitlab-dark.svg",
+  },
 ];
 
 const frontierCards = [
@@ -196,9 +213,31 @@ export default function LandingPage() {
           Built on familiar editor ergonomics for everyday software engineering
         </p>
         <div className="cx-logo-grid">
-          {ecosystemCards.map((item) => (
-            <div key={item} className="cx-logo-card">
-              <span>{item}</span>
+          {trustedLogos.map((logo) => (
+            <div key={logo.name} className="cx-logo-card">
+              {logo.light === logo.dark ? (
+                <img
+                  src={logo.light}
+                  alt={logo.name}
+                  className="cx-logo-card__img"
+                  loading="lazy"
+                />
+              ) : (
+                <>
+                  <img
+                    src={logo.light}
+                    alt={logo.name}
+                    className="cx-logo-card__img cx-img-light"
+                    loading="lazy"
+                  />
+                  <img
+                    src={logo.dark}
+                    alt={logo.name}
+                    className="cx-logo-card__img cx-img-dark"
+                    loading="lazy"
+                  />
+                </>
+              )}
             </div>
           ))}
         </div>
