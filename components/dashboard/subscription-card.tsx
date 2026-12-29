@@ -34,7 +34,7 @@ import {
 import { useCancelSubscription } from "@/hooks/useCancelSubscription";
 import { User } from "@supabase/supabase-js";
 import { InfoIcon } from "lucide-react";
-import { UsageType } from "../dashboard";
+import { UsageType } from "@/hooks/useDashboardUsage";
 import { toast } from "sonner";
 import { useUpgradeSubscription } from "@/hooks/useUpgradeSubscription";
 import TopUpModal from "../topup-modal";

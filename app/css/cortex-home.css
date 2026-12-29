@@ -58,6 +58,11 @@ body:has(#cortex-home) header {
   border-bottom-color: transparent !important;
 }
 
+/* The dashboard shell owns the viewport: no marketing header */
+body:has(#cortex-dashboard) header {
+  display: none !important;
+}
+
 header nav {
   width: 100%;
   max-width: 1300px !important;

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { InfoIcon } from "lucide-react";
-import { UsageType } from "../dashboard";
+import { UsageType } from "@/hooks/useDashboardUsage";
 import {
   Tooltip,
   TooltipContent,
