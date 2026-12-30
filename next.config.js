@@ -26,11 +26,6 @@ const nextConfiguration = {
 
     return config;
   },
-  async redirects() {
-    // One platform: the domain opens on the Cortex workspace, not on a
-    // separate marketing page.
-    return [{ source: "/", destination: "/agent", permanent: false }];
-  },
   async rewrites() {
     // The agent workspace is a client-routed SPA served from public/agent.
     // afterFiles semantics let real assets win; unknown /agent/* paths fall
@@ -66,6 +61,12 @@ const nextConfiguration = {
   async redirects() {
     // remove this redirect in next pearapp release
     return [
+      {
+        // One platform: the domain opens on the Cortex workspace.
+        source: "/",
+        destination: "/agent",
+        permanent: false,
+      },
       {
         source: "/features/tab-autocomplete",
         destination: "/docs",
