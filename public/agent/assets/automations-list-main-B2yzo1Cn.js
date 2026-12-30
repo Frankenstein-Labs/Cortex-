@@ -1,0 +1,1 @@
+import{o as e}from"./vendor~entry.client~root~root-layout~index-home~home~conversation-panel~conversation~launch~mpffgeza-VEOELH8_.js";import{t}from"./automations-dashboard-BqcFlUlk.js";import{a as n}from"./vendor-motion-BQA8CG9K.js";import"./automations-list-client-loader-uQou2Ve6.js";var r=n(),i=e(function(){return r.jsx(t,{})});export{i as default};
