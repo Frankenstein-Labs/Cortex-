@@ -1,0 +1,1 @@
+import{a as e}from"./vendor-motion-BQA8CG9K.js";var t=e();function n(){return t.jsxs(`div`,{className:`flex items-center gap-2`,children:[t.jsx(`div`,{className:`w-12 h-6 skeleton-round`}),t.jsx(`div`,{className:`w-25 h-5 skeleton`})]})}export{n as t};
