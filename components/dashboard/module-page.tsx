@@ -98,10 +98,10 @@ export default function ModulePage({
             ))}
           </ul>
           <Link
-            href="/dashboard/executions"
+            href="/dashboard/cloud/sessions"
             className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-brand transition-colors hover:text-brand-hover"
           >
-            See what is already running
+            See agent sessions
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </section>
