@@ -14,6 +14,10 @@ const nextConfig = {
 // next.config.js
 const nextConfiguration = {
   ...nextConfig,
+  // The setup page reads the migration files at runtime to display them.
+  outputFileTracingIncludes: {
+    "/dashboard/setup": ["./supabase/migrations/*.sql"],
+  },
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
@@ -21,6 +25,15 @@ const nextConfiguration = {
     });
 
     return config;
+  },
+  async rewrites() {
+    // The agent workspace is a client-routed SPA served from public/agent.
+    // afterFiles semantics let real assets win; unknown /agent/* paths fall
+    // back to the SPA entry so deep links keep working.
+    return [
+      { source: "/agent", destination: "/agent/index.html" },
+      { source: "/agent/:path*", destination: "/agent/index.html" },
+    ];
   },
   async headers() {
     const longCache = "public, max-age=31536000, immutable";

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import AppSidebar, { type ShellUser } from "@/components/dashboard/app-sidebar";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
+import ContentFrame from "@/components/dashboard/content-frame";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default async function DashboardLayout({
@@ -40,9 +41,7 @@ export default async function DashboardLayout({
           <AppSidebar user={shellUser} />
           <SidebarInset>
             <DashboardHeader />
-            <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-              <div className="mx-auto w-full max-w-6xl">{children}</div>
-            </main>
+            <ContentFrame>{children}</ContentFrame>
           </SidebarInset>
         </div>
       </SidebarProvider>

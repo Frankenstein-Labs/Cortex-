@@ -1,0 +1,1 @@
+import{d as e}from"./automation-interface-DcysXDiN.js";var t=()=>{if(!e())throw new Response(null,{status:404,statusText:`Not Found`});return null};export{t as clientLoader};

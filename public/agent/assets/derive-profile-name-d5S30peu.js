@@ -1,0 +1,1 @@
+var e=/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;function t(t,{isRequired:n=!1}={}){return t===``?!n:e.test(t)}function n(e){let t=e.split(`/`),n=(t[t.length-1]||e).replace(/[^A-Za-z0-9._-]/g,`-`).replace(/-+/g,`-`).replace(/^-+|-+$/g,``);return n&&!/^[A-Za-z0-9]/.test(n)&&(n=`profile-${n}`),n.length>64&&(n=n.substring(0,64).replace(/-+$/,``)),n||`default-profile`}export{t as n,n as t};
