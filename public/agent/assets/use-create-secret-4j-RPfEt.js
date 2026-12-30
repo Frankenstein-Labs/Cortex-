@@ -1,1 +1,0 @@
-import{t as e}from"./useMutation-Co-u0BVy.js";import{t}from"./secrets-service-BIv1uDSU.js";var n=n=>{let r=n?.onSuccess;return e({mutationKey:n?.mutationKey,mutationFn:({name:e,value:n,description:r})=>t.createSecret(e,n,r),onSuccess:r?(e,{name:t,description:n})=>r({name:t,description:n}):void 0})};export{n as t};
