@@ -98,7 +98,7 @@ export default function ModulePage({
             ))}
           </ul>
           <Link
-            href="/dashboard/cloud/sessions"
+            href="/agent"
             className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-brand transition-colors hover:text-brand-hover"
           >
             See agent sessions

@@ -92,12 +92,6 @@ export const NAV_GROUPS: NavGroup[] = [
         status: "planned",
       },
       {
-        label: "Agent Sessions",
-        href: "/dashboard/cloud/sessions",
-        icon: SquareTerminal,
-        status: "beta",
-      },
-      {
         label: "Integrations",
         href: "/dashboard/integrations",
         icon: Blocks,
