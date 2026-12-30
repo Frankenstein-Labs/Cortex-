@@ -1,0 +1,1 @@
+import{n as e}from"./factory-page-C7SEejsF.js";var t=e;export{t as clientLoader};

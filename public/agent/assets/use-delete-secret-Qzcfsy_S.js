@@ -1,1 +1,0 @@
-import{t as e}from"./useMutation-Co-u0BVy.js";import{t}from"./secrets-service-BC_UMiGU.js";var n=()=>e({mutationFn:e=>t.deleteSecret(e)});export{n as t};
