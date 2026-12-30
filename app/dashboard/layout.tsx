@@ -1,8 +1,13 @@
+import "./dashboard.css";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { getOrganizations } from "@/lib/auth/org";
 import AppSidebar, { type ShellUser } from "@/components/dashboard/app-sidebar";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
 import ContentFrame from "@/components/dashboard/content-frame";
+import DashboardThemeScope from "@/components/dashboard/dashboard-theme-scope";
+import { CommandPaletteProvider } from "@/components/dashboard/command-palette";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default async function DashboardLayout({
@@ -19,6 +24,18 @@ export default async function DashboardLayout({
     redirect("/signin?next=/dashboard");
   }
 
+  const orgResult = await getOrganizations().catch(() => ({
+    state: "unavailable" as const,
+    memberships: [],
+  }));
+
+  const organizations = orgResult.memberships.map((m) => ({
+    id: m.organization.id,
+    name: m.organization.name,
+    slug: m.organization.slug,
+    role: m.role,
+  }));
+
   const metadata = user.user_metadata ?? {};
   const shellUser: ShellUser = {
     name:
@@ -31,20 +48,26 @@ export default async function DashboardLayout({
     avatarUrl: metadata.avatar_url ?? null,
   };
 
+  const cookieStore = cookies();
+  const sidebarCookie = cookieStore.get("sidebar_state")?.value;
+  const defaultOpen =
+    sidebarCookie === undefined ? true : sidebarCookie === "true";
+
   return (
     <div
       id="cortex-dashboard"
-      className="dark min-h-screen bg-background text-ink"
+      className="h-dvh w-full overflow-hidden bg-sidebar text-foreground"
     >
-      <SidebarProvider>
-        <div className="flex min-h-screen w-full">
-          <AppSidebar user={shellUser} />
+      <DashboardThemeScope />
+      <CommandPaletteProvider>
+        <SidebarProvider defaultOpen={defaultOpen}>
+          <AppSidebar user={shellUser} organizations={organizations} />
           <SidebarInset>
             <DashboardHeader />
             <ContentFrame>{children}</ContentFrame>
           </SidebarInset>
-        </div>
-      </SidebarProvider>
+        </SidebarProvider>
+      </CommandPaletteProvider>
     </div>
   );
 }

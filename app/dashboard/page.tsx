@@ -1,8 +1,12 @@
-import DashboardPage from "@/components/dashboard";
-import { getUserAndSubscription } from "@/lib/data-fetching";
-import { redirect } from "next/navigation";
-import { constructMetadata } from "@/lib/utils";
 import { Metadata } from "next/types";
+import { redirect } from "next/navigation";
+import OverviewDashboard, {
+  type OverviewRequestLog,
+} from "@/components/dashboard/overview-dashboard";
+import { getUserAndSubscription } from "@/lib/data-fetching";
+import { getOrganizations, isMissingSchema } from "@/lib/auth/org";
+import { createClient } from "@/utils/supabase/server";
+import { constructMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = constructMetadata({
   title: "Dashboard",
@@ -10,6 +14,8 @@ export const metadata: Metadata = constructMetadata({
   description: "Manage your account, billing, and team preferences.",
   canonical: "/dashboard",
 });
+
+export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
   const {
@@ -23,16 +29,38 @@ export default async function Dashboard() {
     return redirect(redirectTo ?? "/signin");
   }
 
-  // Extract access token from openAppQueryParams
-  const accessToken =
-    new URLSearchParams(openAppQueryParams).get("accessToken") ?? "";
+  const supabase = createClient();
+  const [orgResult, logsResult] = await Promise.all([
+    getOrganizations().catch(() => ({
+      state: "unavailable" as const,
+      memberships: [],
+    })),
+    supabase
+      .from("request_logs")
+      .select(
+        "id, route, model, status, latency_ms, tokens_in, tokens_out, cost_usd, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ]);
+
+  let logsState: "ready" | "missing" | "unavailable" = "ready";
+  let logs: OverviewRequestLog[] = [];
+
+  if (logsResult.error) {
+    logsState = isMissingSchema(logsResult.error) ? "missing" : "unavailable";
+  } else {
+    logs = (logsResult.data ?? []) as OverviewRequestLog[];
+  }
 
   return (
-    <DashboardPage
+    <OverviewDashboard
       subscription={subscription}
       openAppQueryParams={openAppQueryParams}
       user={user}
-      accessToken={accessToken}
+      organizationsCount={orgResult.memberships.length}
+      logs={logs}
+      logsState={logsState}
     />
   );
 }

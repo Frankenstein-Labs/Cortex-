@@ -1,93 +1,81 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { Slash } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import ThemeSwitcher from "@/components/theme-switcher";
-
-const LABELS: Record<string, string> = {
-  dashboard: "Dashboard",
-  profile: "Your Profile",
-  organizations: "Organizations",
-  organization: "Organization",
-  usage: "Usage",
-  logs: "Request Logs",
-  workspace: "AI Workspace",
-  cloud: "Cloud",
-  agent: "Cloud Agent",
-  sessions: "Agent Sessions",
-  projects: "Projects",
-  code: "Repository",
-  studio: "Code Studio",
-  terminal: "Terminal",
-  files: "Files",
-  browser: "Browser",
-  reviewer: "Code Reviewer",
-  security: "Security Agent",
-  models: "Model Hub",
-  mcp: "MCP Servers",
-  integrations: "Integrations",
-  github: "GitHub",
-  gitlab: "GitLab",
-  webhooks: "Webhooks",
-  "api-keys": "API Keys",
-  environments: "Environments",
-  executions: "Executions",
-  members: "Team Members",
-  roles: "Roles",
-  activity: "Activity",
-  settings: "Settings",
-  notifications: "Notifications",
-  billing: "Billing",
-};
+import { SearchTrigger } from "./command-palette";
+import { NotificationCenter } from "./notification-center";
+import { BREADCRUMB_LABELS } from "./nav-config";
 
 function useBreadcrumbs() {
   const pathname = usePathname() ?? "";
   const segments = pathname.split("/").filter(Boolean);
   return segments.map((segment, index) => ({
-    label: LABELS[segment] ?? segment,
+    label:
+      BREADCRUMB_LABELS[segment] ??
+      segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " "),
     href: "/" + segments.slice(0, index + 1).join("/"),
     isLast: index === segments.length - 1,
   }));
 }
 
+/**
+ * Clean header matching Kiranism/next-shadcn-dashboard-starter:
+ * Sidebar toggle + breadcrumbs on the left, Cmd+K search + notifications on the right.
+ * No legacy black/white theme switcher or clutter in the top bar.
+ */
 export default function DashboardHeader() {
   const breadcrumbs = useBreadcrumbs();
 
   return (
-    <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-3 sm:px-4">
+    <header
+      data-dashboard-header=""
+      className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-3 md:px-4"
+    >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <SidebarTrigger />
-        <span className="h-4 w-px bg-border" aria-hidden="true" />
+        <span className="h-4 w-px shrink-0 bg-border" aria-hidden="true" />
         <nav aria-label="Breadcrumb" className="min-w-0">
-          <ol className="flex items-center gap-1.5 text-[13px]">
+          <ol className="flex flex-nowrap items-center gap-1.5 text-sm">
             {breadcrumbs.map((crumb, index) => (
-              <li key={crumb.href} className="flex items-center gap-1.5">
-                {index > 0 && (
-                  <ChevronRight className="h-3.5 w-3.5 text-ink-muted" />
+              <Fragment key={crumb.href}>
+                {!crumb.isLast && (
+                  <li className="hidden items-center md:flex">
+                    <Link
+                      href={crumb.href}
+                      className="truncate text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {crumb.label}
+                    </Link>
+                  </li>
                 )}
-                {crumb.isLast ? (
-                  <span className="truncate font-medium text-ink">
-                    {crumb.label}
-                  </span>
-                ) : (
-                  <Link
-                    href={crumb.href}
-                    className="truncate text-ink-secondary transition-colors hover:text-ink"
+                {index < breadcrumbs.length - 1 && (
+                  <li
+                    aria-hidden="true"
+                    className="hidden items-center text-muted-foreground/50 md:flex"
                   >
-                    {crumb.label}
-                  </Link>
+                    <Slash className="h-3 w-3 -rotate-12" />
+                  </li>
                 )}
-              </li>
+                {crumb.isLast && (
+                  <li className="min-w-0">
+                    <span className="block truncate font-medium text-foreground">
+                      {crumb.label}
+                    </span>
+                  </li>
+                )}
+              </Fragment>
             ))}
           </ol>
         </nav>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <ThemeSwitcher />
+      <div className="flex shrink-0 items-center gap-1.5">
+        <SearchTrigger />
+        <NotificationCenter />
       </div>
-    </div>
+    </header>
   );
 }

@@ -44,7 +44,7 @@ body {
   color: var(--cx-fg);
 }
 
-header {
+header:not([data-dashboard-header]) {
   height: 52px;
   display: flex;
   align-items: center;
@@ -54,28 +54,28 @@ header {
   color: var(--cx-fg) !important;
 }
 
-body:has(#cortex-home) header {
+body:has(#cortex-home) header:not([data-dashboard-header]) {
   border-bottom-color: transparent !important;
 }
 
 /* The dashboard shell owns the viewport: no marketing header */
-body:has(#cortex-dashboard) header {
+body:has(#cortex-dashboard) header:not([data-dashboard-header]) {
   display: none !important;
 }
 
-header nav {
+header:not([data-dashboard-header]) nav {
   width: 100%;
   max-width: 1300px !important;
   padding-inline: 0 !important;
 }
 
-header [aria-label="Cortex Home"] {
+header:not([data-dashboard-header]) [aria-label="Cortex Home"] {
   color: var(--cx-fg) !important;
   font-size: 16px;
 }
 
-header nav a,
-header nav button:not(.bg-foreground) {
+header:not([data-dashboard-header]) nav a,
+header:not([data-dashboard-header]) nav button:not(.bg-foreground) {
   background-color: transparent !important;
   color: var(--cx-fg) !important;
   font-size: 14px !important;
@@ -87,18 +87,18 @@ header nav button:not(.bg-foreground) {
     background-color 150ms ease;
 }
 
-header nav a:hover,
-header nav button:not(.bg-foreground):hover {
+header:not([data-dashboard-header]) nav a:hover,
+header:not([data-dashboard-header]) nav button:not(.bg-foreground):hover {
   color: var(--cx-text-sec) !important;
   background-color: transparent !important;
 }
 
-header nav a.bg-background,
-header nav button.bg-background {
+header:not([data-dashboard-header]) nav a.bg-background,
+header:not([data-dashboard-header]) nav button.bg-background {
   background-color: transparent !important;
 }
 
-header button.bg-foreground {
+header:not([data-dashboard-header]) button.bg-foreground {
   height: 30px !important;
   padding: 0 14px !important;
   border-radius: 9999px !important;
@@ -110,22 +110,22 @@ header button.bg-foreground {
   transition: background 150ms ease;
 }
 
-header button.bg-foreground:hover {
+header:not([data-dashboard-header]) button.bg-foreground:hover {
   background: var(--cx-fg-02) !important;
 }
 
-header ul.bg-background {
+header:not([data-dashboard-header]) ul.bg-background {
   background: var(--cx-card) !important;
   border: 1px solid var(--cx-border-strong) !important;
   border-radius: var(--cx-radius) !important;
   color: var(--cx-fg) !important;
 }
 
-header ul.bg-background p {
+header:not([data-dashboard-header]) ul.bg-background p {
   color: var(--cx-text-sec) !important;
 }
 
-header ul.bg-background a:hover {
+header:not([data-dashboard-header]) ul.bg-background a:hover {
   background: var(--cx-card-02) !important;
 }
 

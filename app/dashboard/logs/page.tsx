@@ -3,6 +3,7 @@ import PageHeader from "@/components/dashboard/page-header";
 import SetupNotice from "@/components/dashboard/setup-notice";
 import { createClient } from "@/utils/supabase/server";
 import { isMissingSchema } from "@/lib/auth/org";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +29,14 @@ function formatTime(value: string) {
   });
 }
 
-function statusTone(status: number) {
-  if (status >= 500) return "text-rose-300";
-  if (status >= 400) return "text-amber-300";
-  return "text-ink-secondary";
+function statusBadgeClass(status: number) {
+  if (status >= 500) {
+    return "border-destructive/30 bg-destructive/10 text-destructive";
+  }
+  if (status >= 400) {
+    return "border-amber-500/30 bg-amber-500/10 text-amber-500";
+  }
+  return "border-emerald-500/30 bg-emerald-500/10 text-emerald-500";
 }
 
 export default async function RequestLogsPage() {
@@ -46,10 +51,11 @@ export default async function RequestLogsPage() {
 
   if (error && !isMissingSchema(error)) {
     return (
-      <div>
+      <div className="flex flex-1 flex-col gap-5">
         <PageHeader
           title="Request Logs"
           description="Every API request made with your keys, with cost and latency."
+          className="mb-0"
         />
         <SetupNotice
           title="The database is unreachable"
@@ -62,10 +68,11 @@ export default async function RequestLogsPage() {
 
   if (error && isMissingSchema(error)) {
     return (
-      <div>
+      <div className="flex flex-1 flex-col gap-5">
         <PageHeader
           title="Request Logs"
           description="Every API request made with your keys, with cost and latency."
+          className="mb-0"
         />
         <SetupNotice
           title="Request logs are not installed"
@@ -83,68 +90,78 @@ export default async function RequestLogsPage() {
   const logs = (data ?? []) as RequestLog[];
 
   return (
-    <div>
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Request Logs"
         description="The last 100 API requests recorded for your organizations."
+        className="mb-0"
       />
 
       {logs.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface-subtle p-10 text-center">
-          <ScrollText className="mx-auto h-5 w-5 text-ink-tertiary" />
-          <p className="mt-3 text-[13.5px] font-medium text-ink">
+        <div className="dash-card flex flex-col items-center justify-center border-dashed py-14 text-center">
+          <ScrollText className="h-6 w-6 text-muted-foreground" />
+          <p className="mt-3 text-sm font-medium text-foreground">
             No requests recorded yet
           </p>
-          <p className="mx-auto mt-1 max-w-md text-[12.5px] leading-relaxed text-ink-secondary">
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
             Rows appear here once a request goes through the Cortex API with an
-            organization API key. Nothing is generated while no key is in use.
+            organization API key.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full min-w-[720px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-border bg-surface-subtle text-[11px] uppercase tracking-[0.06em] text-ink-muted">
-                <th className="px-4 py-2.5 font-medium">Time</th>
-                <th className="px-4 py-2.5 font-medium">Route</th>
-                <th className="px-4 py-2.5 font-medium">Model</th>
-                <th className="px-4 py-2.5 font-medium">Status</th>
-                <th className="px-4 py-2.5 text-right font-medium">Latency</th>
-                <th className="px-4 py-2.5 text-right font-medium">Tokens</th>
-                <th className="px-4 py-2.5 text-right font-medium">Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((log) => (
-                <tr
-                  key={log.id}
-                  className="border-b border-border/60 text-[12.5px] text-ink-secondary last:border-0"
-                >
-                  <td className="whitespace-nowrap px-4 py-2.5">
-                    {formatTime(log.created_at)}
-                  </td>
-                  <td className="px-4 py-2.5 font-mono text-[11.5px] text-ink">
-                    {log.route}
-                  </td>
-                  <td className="px-4 py-2.5">{log.model ?? "—"}</td>
-                  <td
-                    className={`px-4 py-2.5 font-medium ${statusTone(log.status)}`}
-                  >
-                    {log.status}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    {log.latency_ms === null ? "—" : `${log.latency_ms} ms`}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    {log.tokens_in} / {log.tokens_out}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    ${Number(log.cost_usd).toFixed(4)}
-                  </td>
+        <div className="dash-card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
+                  <th className="px-4 py-3">Time</th>
+                  <th className="px-4 py-3">Route</th>
+                  <th className="px-4 py-3">Model</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Latency</th>
+                  <th className="px-4 py-3 text-right">Tokens (in / out)</th>
+                  <th className="px-4 py-3 text-right">Cost</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border/70 text-sm">
+                {logs.map((log) => (
+                  <tr
+                    key={log.id}
+                    className="transition-colors hover:bg-muted/30"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-muted-foreground">
+                      {formatTime(log.created_at)}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-foreground">
+                      {log.route}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      {log.model ?? "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={cn(
+                          "inline-flex rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums",
+                          statusBadgeClass(log.status),
+                        )}
+                      >
+                        {log.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs tabular-nums text-muted-foreground">
+                      {log.latency_ms === null ? "—" : `${log.latency_ms} ms`}
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs tabular-nums text-muted-foreground">
+                      {log.tokens_in} / {log.tokens_out}
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs font-medium tabular-nums text-foreground">
+                      ${Number(log.cost_usd).toFixed(4)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

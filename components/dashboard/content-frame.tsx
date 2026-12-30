@@ -4,8 +4,11 @@ export default function ContentFrame({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <div className="mx-auto w-full max-w-6xl">{children}</div>
-    </main>
+    <div
+      data-slot="page-scroller"
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
+    >
+      <div className="flex min-w-0 flex-1 flex-col p-4 md:p-6">{children}</div>
+    </div>
   );
 }

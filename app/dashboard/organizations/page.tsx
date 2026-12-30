@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2 } from "lucide-react";
+import { ArrowUpRight, Building2, Plus, Users } from "lucide-react";
 import PageHeader from "@/components/dashboard/page-header";
 import SetupNotice from "@/components/dashboard/setup-notice";
 import SubmitButton from "@/components/dashboard/submit-button";
@@ -26,22 +26,23 @@ export default async function OrganizationsPage({
   const error = searchParams.error ? ERRORS[searchParams.error] : null;
 
   return (
-    <div>
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Organizations"
-        description="The tenant that owns projects, members, keys and billing."
+        description="Manage the workspaces that own projects, team members, API keys, and billing."
+        className="mb-0"
       />
 
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-rose-400/30 bg-rose-400/[0.08] px-3.5 py-2.5 text-[12.5px] text-rose-300"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
           {error}
         </p>
       )}
       {searchParams.created === "1" && (
-        <p className="border-brand/30 mb-4 rounded-lg border bg-brand-soft px-3.5 py-2.5 text-[12.5px] text-brand">
+        <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-500">
           Organization created. You are its owner.
         </p>
       )}
@@ -66,88 +67,119 @@ export default async function OrganizationsPage({
           ]}
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section>
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              Your organizations
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold text-foreground">
+              Your organizations ({memberships.length})
             </h2>
             {memberships.length === 0 ? (
-              <div className="mt-3 rounded-xl border border-dashed border-border bg-surface-subtle p-8 text-center">
-                <Building2 className="mx-auto h-5 w-5 text-ink-tertiary" />
-                <p className="mt-3 text-[13.5px] font-medium text-ink">
+              <div className="dash-card flex flex-col items-center justify-center border-dashed py-14 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-muted/50">
+                  <Building2 className="h-5 w-5 text-muted-foreground" />
+                </span>
+                <p className="mt-3 text-sm font-medium text-foreground">
                   No organization yet
                 </p>
-                <p className="mx-auto mt-1 max-w-sm text-[12.5px] leading-relaxed text-ink-secondary">
-                  Create one with the form on the right. It becomes the tenant
-                  for every project, key and agent session you add next.
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                  Create your first workspace with the form on the right. It
+                  scopes projects, team roles, API keys, and request logs.
                 </p>
               </div>
             ) : (
-              <ul className="mt-3 space-y-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {memberships.map(({ organization, role }) => (
-                  <li key={organization.id}>
-                    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-subtle px-4 py-3">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-strong">
-                        <Building2 className="h-4 w-4 text-ink-secondary" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-medium text-ink">
-                          {organization.name}
-                        </p>
-                        <p className="truncate font-mono text-[11.5px] text-ink-muted">
-                          {organization.slug}
-                        </p>
+                  <div
+                    key={organization.id}
+                    className="dash-card flex flex-col justify-between gap-4 p-5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-foreground">
+                          {organization.name.slice(0, 2)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {organization.name}
+                          </p>
+                          <p className="truncate font-mono text-xs text-muted-foreground">
+                            {organization.slug}
+                          </p>
+                        </div>
                       </div>
-                      <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                      <span className="shrink-0 rounded-md border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
                         {ROLE_LABEL[role]}
                       </span>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-border pt-3">
                       <Link
-                        href="/dashboard/organization/members"
-                        className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand transition-colors hover:text-brand-hover"
+                        href={`/dashboard/organization/members?org=${organization.id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                       >
-                        Members
+                        <Users className="h-3.5 w-3.5" />
+                        Team members
+                      </Link>
+                      <Link
+                        href={`/dashboard/organization/members?org=${organization.id}`}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
+                      >
+                        Open
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
 
-          <section className="h-fit rounded-xl border border-border bg-surface-subtle p-5">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              New organization
-            </h2>
-            <form action={createOrganization} className="mt-4 space-y-3">
-              <label className="block">
-                <span className="text-[12.5px] font-medium text-ink-secondary">
+          <section className="dash-card h-fit p-5">
+            <div className="flex items-center gap-2">
+              <Plus className="h-4 w-4 text-muted-foreground" />
+              <h2 className="text-sm font-semibold text-foreground">
+                Create organization
+              </h2>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Add a new workspace for your team or product.
+            </p>
+            <form action={createOrganization} className="mt-4 space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="org-name"
+                  className="text-sm font-medium text-foreground"
+                >
                   Name
-                </span>
+                </label>
                 <input
+                  id="org-name"
                   name="name"
                   required
                   minLength={2}
                   maxLength={80}
                   placeholder="Frankenstein Labs"
-                  className="mt-1 h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-tertiary focus:border-brand focus:outline-none"
+                  className="flex h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
-              </label>
-              <label className="block">
-                <span className="text-[12.5px] font-medium text-ink-secondary">
+              </div>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="org-slug"
+                  className="text-sm font-medium text-foreground"
+                >
                   Slug
-                </span>
+                </label>
                 <input
+                  id="org-slug"
                   name="slug"
                   required
                   pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]"
                   placeholder="frankenstein-labs"
-                  className="mt-1 h-9 w-full rounded-lg border border-border bg-surface px-2.5 font-mono text-[12.5px] text-ink placeholder:text-ink-tertiary focus:border-brand focus:outline-none"
+                  className="flex h-9 w-full rounded-lg border border-input bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
-                <span className="mt-1 block text-[11.5px] text-ink-muted">
-                  Lowercase letters, digits and dashes. Used in URLs.
-                </span>
-              </label>
+                <p className="text-[11.5px] text-muted-foreground">
+                  Lowercase letters, digits, and dashes. Used in URLs.
+                </p>
+              </div>
               <SubmitButton pendingLabel="Creating…">
                 Create organization
               </SubmitButton>

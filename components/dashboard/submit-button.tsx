@@ -1,13 +1,17 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function SubmitButton({
   children,
-  pendingLabel,
+  pendingLabel = "Saving...",
+  className,
 }: {
   children: React.ReactNode;
-  pendingLabel: string;
+  pendingLabel?: string;
+  className?: string;
 }) {
   const { pending } = useFormStatus();
 
@@ -15,9 +19,13 @@ export default function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="text-white inline-flex h-9 items-center justify-center rounded-lg bg-brand-solid px-3.5 text-[13px] font-medium transition-colors hover:bg-brand-solid-hover disabled:cursor-not-allowed disabled:opacity-60"
+      className={cn(
+        "inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60",
+        className,
+      )}
     >
-      {pending ? pendingLabel : children}
+      {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+      <span>{pending ? pendingLabel : children}</span>
     </button>
   );
 }

@@ -5,6 +5,7 @@ import PageHeader from "@/components/dashboard/page-header";
 import CopyButton from "@/components/dashboard/copy-button";
 import { createClient } from "@/utils/supabase/server";
 import { isMissingSchema } from "@/lib/auth/org";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -55,116 +56,121 @@ export default async function SetupPage() {
   const migrations = readMigrations();
 
   return (
-    <div>
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
-        title="Database setup"
-        description="Which tables this deployment can see, and the SQL that creates the missing ones."
+        title="Database Setup"
+        description="Check which Supabase tables are present and copy the SQL migrations for missing ones."
+        className="mb-0"
       />
 
       <div
-        className={`mb-5 rounded-xl border p-4 ${
+        className={cn(
+          "dash-card flex items-start gap-3 p-4",
           missing.length === 0
-            ? "border-brand/30 bg-brand-soft"
-            : "border-amber-400/30 bg-amber-400/[0.06]"
-        }`}
+            ? "border-emerald-500/30 bg-emerald-500/5"
+            : "border-amber-500/30 bg-amber-500/5",
+        )}
       >
-        <p className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-          <Database className="h-4 w-4" />
-          {missing.length === 0
-            ? "Every table is present"
-            : `${missing.length} table${missing.length > 1 ? "s" : ""} missing`}
-        </p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-secondary">
-          {missing.length === 0
-            ? "Organizations, projects, sessions, executions, logs and the member directory are ready."
-            : "The pages that depend on them show a setup notice instead of an empty screen."}
-        </p>
+        <Database
+          className={cn(
+            "mt-0.5 h-4 w-4 shrink-0",
+            missing.length === 0 ? "text-emerald-500" : "text-amber-500",
+          )}
+        />
+        <div>
+          <p className="text-sm font-semibold text-foreground">
+            {missing.length === 0
+              ? "Every required table is present"
+              : `${missing.length} table${missing.length > 1 ? "s" : ""} missing`}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {missing.length === 0
+              ? "Organizations, projects, sessions, executions, logs, and the member directory are ready."
+              : "Apply the migrations below in Supabase SQL Editor to unlock all multi-tenant features."}
+          </p>
+        </div>
       </div>
 
-      <section className="mb-6 overflow-hidden rounded-xl border border-border">
-        <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-border bg-surface-subtle text-[11px] uppercase tracking-[0.06em] text-ink-muted">
-              <th className="px-4 py-2.5 font-medium">Table</th>
-              <th className="px-4 py-2.5 font-medium">Migration</th>
-              <th className="px-4 py-2.5 font-medium">State</th>
-            </tr>
-          </thead>
-          <tbody>
-            {statuses.map((table) => (
-              <tr
-                key={table.name}
-                className="border-b border-border/60 last:border-0"
-              >
-                <td className="px-4 py-2.5 font-mono text-[12px] text-ink">
-                  {table.name}
-                </td>
-                <td className="px-4 py-2.5 text-[12px] text-ink-muted">
-                  {table.source === "init" ? "existing" : "multi-tenant"}
-                </td>
-                <td className="px-4 py-2.5">
-                  {table.state === "present" ? (
-                    <span className="inline-flex items-center gap-1.5 text-[12px] text-brand">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      present
-                    </span>
-                  ) : table.state === "missing" ? (
-                    <span className="inline-flex items-center gap-1.5 text-[12px] text-amber-300">
-                      <CircleSlash className="h-3.5 w-3.5" />
-                      missing
-                    </span>
-                  ) : (
-                    <span
-                      className="text-[12px] text-rose-300"
-                      title={table.detail}
-                    >
-                      error
-                    </span>
-                  )}
-                </td>
+      <section className="dash-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[460px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
+                <th className="px-4 py-3">Table</th>
+                <th className="px-4 py-3">Migration</th>
+                <th className="px-4 py-3 text-right">State</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {statuses.map((table) => (
+                <tr key={table.name} className="hover:bg-muted/30">
+                  <td className="px-4 py-2.5 font-mono text-xs font-medium text-foreground">
+                    {table.name}
+                  </td>
+                  <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                    {table.source === "init" ? "existing" : "multi-tenant"}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    {table.state === "present" ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-500">
+                        <CheckCircle2 className="h-3 w-3" />
+                        present
+                      </span>
+                    ) : table.state === "missing" ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-500">
+                        <CircleSlash className="h-3 w-3" />
+                        missing
+                      </span>
+                    ) : (
+                      <span
+                        className="inline-flex rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive"
+                        title={table.detail}
+                      >
+                        error
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section>
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-          How to apply
-        </h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-ink-secondary">
-          <li>Open the Supabase dashboard of this project.</li>
-          <li>Go to SQL Editor and create a new query.</li>
-          <li>Paste one migration below, run it, then repeat with the next.</li>
-          <li>Reload this page: the state column must turn to present.</li>
-        </ol>
-
-        <div className="mt-4 space-y-4">
-          {migrations.length === 0 ? (
-            <p className="rounded-xl border border-border bg-surface-subtle p-4 text-[12.5px] text-ink-secondary">
-              The migration files were not bundled with this deployment. Run
-              them from the repository with{" "}
-              <code className="font-mono text-ink">supabase db push</code>.
-            </p>
-          ) : (
-            migrations.map((migration) => (
-              <article
-                key={migration.file}
-                className="overflow-hidden rounded-xl border border-border bg-surface-subtle"
-              >
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-                  <span className="font-mono text-[12px] text-ink">
-                    {migration.file}
-                  </span>
-                  <CopyButton value={migration.sql} label="Copy SQL" />
-                </header>
-                <pre className="cx-scroll max-h-72 overflow-auto p-4 font-mono text-[11.5px] leading-[1.55] text-ink-secondary">
-                  <code>{migration.sql}</code>
-                </pre>
-              </article>
-            ))
-          )}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">
+            SQL migrations
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Open Supabase Dashboard → SQL Editor, create a query, paste a file
+            below, and run it in order.
+          </p>
         </div>
+
+        {migrations.length === 0 ? (
+          <div className="dash-card p-4 text-sm text-muted-foreground">
+            Migration files were not bundled with this deployment. Run{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+              supabase db push
+            </code>{" "}
+            from the repository.
+          </div>
+        ) : (
+          migrations.map((migration) => (
+            <article key={migration.file} className="dash-card overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-2.5">
+                <span className="font-mono text-xs font-medium text-foreground">
+                  {migration.file}
+                </span>
+                <CopyButton value={migration.sql} label="Copy SQL" />
+              </div>
+              <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-muted-foreground">
+                <code>{migration.sql}</code>
+              </pre>
+            </article>
+          ))
+        )}
       </section>
     </div>
   );

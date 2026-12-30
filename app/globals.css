@@ -271,7 +271,7 @@
 }
 
 /* Global Header & Navigation Harmonization (all pages incl. docs/blog/pricing) */
-header {
+header:not([data-dashboard-header]) {
   border-color: var(--cx-border) !important;
   background-color: var(--cx-bg) !important;
   color: var(--cx-fg) !important;

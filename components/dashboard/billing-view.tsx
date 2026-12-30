@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { User } from "@supabase/supabase-js";
-import { ArrowUpRight, Receipt } from "lucide-react";
+import { ArrowUpRight, CreditCard, Receipt } from "lucide-react";
 import { Subscription } from "@/types/subscription";
 import SubscriptionCard from "@/components/dashboard/subscription-card";
 import FreeTrialCard from "@/components/dashboard/freetrial-card";
@@ -21,13 +21,24 @@ export default function BillingView({
   const { usage, loading } = useDashboardUsage();
 
   return (
-    <>
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Billing"
-        description="Manage your plan, payment and usage limits."
+        description="Manage your Cortex plan, payment methods, invoices, and credit limits."
+        className="mb-0"
+        actions={
+          <Link
+            href="/pricing"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Compare plans
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+        }
       />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="[&>div]:rounded-xl [&>div]:border [&>div]:border-border [&>div]:bg-card [&>div]:bg-none [&>div]:ring-0">
           {subscription ? (
             <SubscriptionCard
               subscription={subscription}
@@ -46,32 +57,37 @@ export default function BillingView({
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-[13px] font-medium text-ink">Payments</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
-              Invoices and receipts are issued by Stripe and emailed to{" "}
-              {user.email}.
+          <div className="dash-card p-5">
+            <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <CreditCard className="h-4 w-4 text-muted-foreground" />
+              Payments
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Invoices and receipts are issued securely via Stripe and emailed
+              to{" "}
+              <span className="font-medium text-foreground">{user.email}</span>.
             </p>
             <Link
               href="/pricing"
-              className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-brand hover:underline"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-foreground underline-offset-4 hover:underline"
             >
-              Compare plans
+              View pricing options
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
-              <Receipt className="h-4 w-4 text-ink-muted" />
+          <div className="dash-card p-5">
+            <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Receipt className="h-4 w-4 text-muted-foreground" />
               Invoices
             </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">
-              No invoice yet. They appear here after your first payment.
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Stripe receipts are sent automatically after each completed
+              payment.
             </p>
           </div>
         </aside>
       </div>
-    </>
+    </div>
   );
 }

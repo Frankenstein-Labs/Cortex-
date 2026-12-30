@@ -1,5 +1,5 @@
-import ModulePage from "@/components/dashboard/module-page";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <ModulePage moduleKey="settings" />;
+export default function SettingsIndexPage() {
+  redirect("/dashboard/settings/profile");
 }

@@ -1,225 +1,272 @@
 import {
   Activity,
-  Blocks,
-  Bot,
   BarChart3,
   Bell,
+  Blocks,
+  Bot,
   Boxes,
   Building2,
-  Container,
   CreditCard,
+  Database,
   Github,
   Gitlab,
   KeyRound,
   LayoutDashboard,
   Lock,
-  LockKeyhole,
   ScrollText,
   Settings,
-  SquareTerminal,
+  Shield,
   Terminal,
   UserRound,
   Users,
-  Wallet,
   Webhook,
   type LucideIcon,
 } from "lucide-react";
 
-/** live = real backend wiring, beta = partial, planned = route exists, backend not connected. */
-export type NavStatus = "live" | "beta" | "planned";
-
 export type NavItem = {
-  label: string;
-  href: string;
+  title: string;
+  url: string;
   icon: LucideIcon;
-  status: NavStatus;
+  shortcut?: string[];
   exact?: boolean;
+  defaultOpen?: boolean;
+  items?: Omit<NavItem, "items">[];
 };
 
 export type NavGroup = {
   label: string;
   items: NavItem[];
-  collapsible?: boolean;
-  defaultOpen?: boolean;
 };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: "Dashboard",
+    label: "Overview",
     items: [
       {
-        label: "Overview",
-        href: "/dashboard",
+        title: "Dashboard",
+        url: "/dashboard",
         icon: LayoutDashboard,
-        status: "live",
         exact: true,
+        shortcut: ["D", "D"],
       },
       {
-        label: "Your Profile",
-        href: "/dashboard/profile",
-        icon: UserRound,
-        status: "live",
-      },
-      {
-        label: "Organizations",
-        href: "/dashboard/organizations",
+        title: "Organizations",
+        url: "/dashboard/organizations",
         icon: Building2,
-        status: "beta",
+        shortcut: ["O", "O"],
       },
       {
-        label: "Usage",
-        href: "/dashboard/usage",
-        icon: BarChart3,
-        status: "live",
-      },
-      {
-        label: "Request Logs",
-        href: "/dashboard/logs",
-        icon: ScrollText,
-        status: "beta",
-      },
-    ],
-  },
-  {
-    label: "AI Platform",
-    collapsible: true,
-    defaultOpen: true,
-    items: [
-      {
-        label: "Cloud Agent",
-        href: "/agent",
-        icon: Bot,
-        status: "planned",
-      },
-      {
-        label: "Integrations",
-        href: "/dashboard/integrations",
-        icon: Blocks,
-        status: "planned",
-      },
-    ],
-  },
-  {
-    label: "Developer Tools",
-    collapsible: true,
-    defaultOpen: false,
-    items: [
-      {
-        label: "GitHub",
-        href: "/dashboard/integrations/github",
-        icon: Github,
-        status: "planned",
-      },
-      {
-        label: "GitLab",
-        href: "/dashboard/integrations/gitlab",
-        icon: Gitlab,
-        status: "planned",
-      },
-      {
-        label: "Docker",
-        href: "/dashboard/environments",
-        icon: Container,
-        status: "planned",
-      },
-      {
-        label: "Webhooks / Triggers",
-        href: "/dashboard/webhooks",
-        icon: Webhook,
-        status: "planned",
-      },
-      {
-        label: "API Keys",
-        href: "/dashboard/api-keys",
-        icon: KeyRound,
-        status: "planned",
-      },
-      {
-        label: "Environments",
-        href: "/dashboard/environments",
-        icon: Boxes,
-        status: "planned",
-      },
-    ],
-  },
-  {
-    label: "Organization",
-    collapsible: true,
-    defaultOpen: false,
-    items: [
-      {
-        label: "Team Members",
-        href: "/dashboard/organization/members",
+        title: "Team",
+        url: "/dashboard/organization/members",
         icon: Users,
-        status: "beta",
+        shortcut: ["T", "M"],
       },
       {
-        label: "Organizations",
-        href: "/dashboard/organizations",
-        icon: Building2,
-        status: "beta",
+        title: "Usage",
+        url: "/dashboard/usage",
+        icon: BarChart3,
+        shortcut: ["U", "S"],
       },
       {
-        label: "Roles & Permissions",
-        href: "/dashboard/organization/roles",
+        title: "Request Logs",
+        url: "/dashboard/logs",
+        icon: ScrollText,
+        shortcut: ["L", "G"],
+      },
+    ],
+  },
+  {
+    label: "Platform",
+    items: [
+      {
+        title: "Cloud Agent",
+        url: "/agent",
+        icon: Bot,
+        shortcut: ["A", "I"],
+      },
+      {
+        title: "Integrations",
+        url: "/dashboard/integrations",
+        icon: Blocks,
+        defaultOpen: false,
+        items: [
+          {
+            title: "All Integrations",
+            url: "/dashboard/integrations",
+            icon: Blocks,
+            exact: true,
+          },
+          {
+            title: "GitHub",
+            url: "/dashboard/integrations/github",
+            icon: Github,
+          },
+          {
+            title: "GitLab",
+            url: "/dashboard/integrations/gitlab",
+            icon: Gitlab,
+          },
+        ],
+      },
+      {
+        title: "Developer Tools",
+        url: "#developer-tools",
+        icon: Terminal,
+        defaultOpen: false,
+        items: [
+          {
+            title: "API Keys",
+            url: "/dashboard/api-keys",
+            icon: KeyRound,
+          },
+          {
+            title: "Webhooks",
+            url: "/dashboard/webhooks",
+            icon: Webhook,
+          },
+          {
+            title: "Environments",
+            url: "/dashboard/environments",
+            icon: Boxes,
+          },
+          {
+            title: "Database Setup",
+            url: "/dashboard/setup",
+            icon: Database,
+          },
+        ],
+      },
+      {
+        title: "Governance",
+        url: "#governance",
         icon: Lock,
-        status: "planned",
-      },
-      {
-        label: "Activity Logs",
-        href: "/dashboard/organization/activity",
-        icon: Activity,
-        status: "planned",
+        defaultOpen: false,
+        items: [
+          {
+            title: "Roles & Permissions",
+            url: "/dashboard/organization/roles",
+            icon: Lock,
+          },
+          {
+            title: "Activity Logs",
+            url: "/dashboard/organization/activity",
+            icon: Activity,
+          },
+        ],
       },
     ],
   },
   {
     label: "Account",
-    collapsible: true,
-    defaultOpen: false,
     items: [
       {
-        label: "Your Profile",
-        href: "/dashboard/profile",
+        title: "Profile",
+        url: "/dashboard/profile",
         icon: UserRound,
-        status: "live",
+        shortcut: ["P", "R"],
       },
       {
-        label: "Notifications",
-        href: "/dashboard/settings/notifications",
+        title: "Notifications",
+        url: "/dashboard/notifications",
         icon: Bell,
-        status: "planned",
+        shortcut: ["N", "N"],
       },
       {
-        label: "Billing",
-        href: "/dashboard/billing",
+        title: "Billing",
+        url: "/dashboard/billing",
         icon: CreditCard,
-        status: "live",
+        shortcut: ["B", "B"],
       },
       {
-        label: "Usage & Credits",
-        href: "/dashboard/usage?tab=credits",
-        icon: Wallet,
-        status: "live",
-      },
-      {
-        label: "Settings",
-        href: "/dashboard/settings",
+        title: "Settings",
+        url: "/dashboard/settings",
         icon: Settings,
-        status: "planned",
-      },
-      {
-        label: "Security",
-        href: "/dashboard/settings/security",
-        icon: LockKeyhole,
-        status: "planned",
+        shortcut: ["S", "S"],
+        defaultOpen: false,
+        items: [
+          {
+            title: "Profile",
+            url: "/dashboard/settings/profile",
+            icon: UserRound,
+          },
+          {
+            title: "Account",
+            url: "/dashboard/settings/account",
+            icon: Settings,
+          },
+          {
+            title: "Security",
+            url: "/dashboard/settings/security",
+            icon: Shield,
+          },
+          {
+            title: "Notifications",
+            url: "/dashboard/settings/notifications",
+            icon: Bell,
+          },
+        ],
       },
     ],
   },
 ];
 
-export function isNavItemActive(pathname: string, item: NavItem) {
-  const href = item.href.split("?")[0];
-  if (item.exact) return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
+export function matchesPath(pathname: string, url: string, exact?: boolean) {
+  if (!url || url.startsWith("#")) return false;
+  const cleanUrl = url.split("?")[0];
+  if (exact) return pathname === cleanUrl;
+  return (
+    pathname === cleanUrl ||
+    (cleanUrl !== "/" && pathname.startsWith(`${cleanUrl}/`))
+  );
 }
+
+/** Longest matching URL wins so nested pages highlight only the most specific link. */
+export function getActiveUrl(
+  pathname: string,
+  groups: NavGroup[] = NAV_GROUPS,
+) {
+  let best: string | undefined;
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (matchesPath(pathname, item.url, item.exact)) {
+        if (!best || item.url.length > best.length) best = item.url;
+      }
+      if (item.items) {
+        for (const child of item.items) {
+          if (matchesPath(pathname, child.url, child.exact)) {
+            if (!best || child.url.length > best.length) best = child.url;
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
+export const BREADCRUMB_LABELS: Record<string, string> = {
+  dashboard: "Dashboard",
+  overview: "Overview",
+  profile: "Profile",
+  organizations: "Organizations",
+  organization: "Organization",
+  usage: "Usage",
+  logs: "Request Logs",
+  agent: "Cloud Agent",
+  integrations: "Integrations",
+  github: "GitHub",
+  gitlab: "GitLab",
+  webhooks: "Webhooks",
+  "api-keys": "API Keys",
+  environments: "Environments",
+  members: "Team Members",
+  roles: "Roles & Permissions",
+  activity: "Activity Logs",
+  settings: "Settings",
+  account: "Account",
+  appearance: "Appearance",
+  security: "Security",
+  notifications: "Notifications",
+  billing: "Billing",
+  setup: "Database Setup",
+  success: "Success",
+};

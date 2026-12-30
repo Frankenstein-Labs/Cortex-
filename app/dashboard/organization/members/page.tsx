@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { ArrowUpRight, Users } from "lucide-react";
 import PageHeader from "@/components/dashboard/page-header";
 import SetupNotice from "@/components/dashboard/setup-notice";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/utils/supabase/server";
 import { ROLE_LABEL, getOrganizations, type OrgRole } from "@/lib/auth/org";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -24,10 +26,11 @@ export default async function MembersPage({
 
   if (state === "missing") {
     return (
-      <div>
+      <div className="flex flex-1 flex-col gap-5">
         <PageHeader
           title="Team Members"
           description="Who can access this organization and with which role."
+          className="mb-0"
         />
         <SetupNotice
           title="Organizations are not installed"
@@ -44,8 +47,8 @@ export default async function MembersPage({
 
   if (state === "unavailable") {
     return (
-      <div>
-        <PageHeader title="Team Members" />
+      <div className="flex flex-1 flex-col gap-5">
+        <PageHeader title="Team Members" className="mb-0" />
         <SetupNotice
           title="The database is unreachable"
           description={`Organizations could not be loaded: ${message ?? "unknown error"}.`}
@@ -57,24 +60,26 @@ export default async function MembersPage({
 
   if (memberships.length === 0) {
     return (
-      <div>
+      <div className="flex flex-1 flex-col gap-5">
         <PageHeader
           title="Team Members"
           description="Who can access this organization and with which role."
+          className="mb-0"
         />
-        <div className="rounded-xl border border-dashed border-border bg-surface-subtle p-8 text-center">
-          <Users className="mx-auto h-5 w-5 text-ink-tertiary" />
-          <p className="mt-3 text-[13.5px] font-medium text-ink">
+        <div className="dash-card flex flex-col items-center justify-center border-dashed py-14 text-center">
+          <Users className="h-6 w-6 text-muted-foreground" />
+          <p className="mt-3 text-sm font-medium text-foreground">
             No organization yet
           </p>
-          <p className="mx-auto mt-1 max-w-sm text-[12.5px] text-ink-secondary">
-            Create an organization first, on the Organizations page.
+          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+            Create an organization first to manage team members and roles.
           </p>
           <Link
             href="/dashboard/organizations"
-            className="mt-3 inline-block text-[12.5px] font-medium text-brand hover:text-brand-hover"
+            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
           >
             Go to Organizations
+            <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -92,8 +97,8 @@ export default async function MembersPage({
 
   if (error) {
     return (
-      <div>
-        <PageHeader title="Team Members" />
+      <div className="flex flex-1 flex-col gap-5">
+        <PageHeader title="Team Members" className="mb-0" />
         <SetupNotice
           title="The member directory is not available"
           description={error.message}
@@ -109,75 +114,110 @@ export default async function MembersPage({
   const members = (data ?? []) as Member[];
 
   return (
-    <div>
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Team Members"
-        description={`Who can access ${active.organization.name}.`}
+        description={`Members and roles inside ${active.organization.name}.`}
+        className="mb-0"
+        actions={
+          <Link
+            href="/dashboard/organization/roles"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Roles & permissions
+          </Link>
+        }
       />
 
       {memberships.length > 1 && (
-        <div className="mb-4 flex flex-wrap gap-1.5">
-          {memberships.map(({ organization }) => (
-            <Link
-              key={organization.id}
-              href={`/dashboard/organization/members?org=${organization.id}`}
-              className={`rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                organization.id === active.organization.id
-                  ? "border-brand/40 bg-brand-soft text-brand"
-                  : "border-border bg-surface-subtle text-ink-secondary hover:bg-surface-hover"
-              }`}
-            >
-              {organization.name}
-            </Link>
-          ))}
+        <div className="flex flex-wrap gap-1.5">
+          {memberships.map(({ organization }) => {
+            const isSelected = organization.id === active.organization.id;
+            return (
+              <Link
+                key={organization.id}
+                href={`/dashboard/organization/members?org=${organization.id}`}
+                className={cn(
+                  "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                  isSelected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+              >
+                {organization.name}
+              </Link>
+            );
+          })}
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[560px] border-collapse text-left">
-          <thead>
-            <tr className="border-b border-border bg-surface-subtle text-[11px] uppercase tracking-[0.06em] text-ink-muted">
-              <th className="px-4 py-2.5 font-medium">Member</th>
-              <th className="px-4 py-2.5 font-medium">Role</th>
-              <th className="px-4 py-2.5 font-medium">Joined</th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((member) => (
-              <tr
-                key={member.user_id}
-                className="border-b border-border/60 last:border-0"
-              >
-                <td className="px-4 py-3">
-                  <p className="text-[13px] font-medium text-ink">
-                    {member.full_name ?? member.email ?? "Member"}
-                  </p>
-                  {member.full_name && member.email && (
-                    <p className="text-[11.5px] text-ink-muted">
-                      {member.email}
-                    </p>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-[12.5px] text-ink-secondary">
-                  {ROLE_LABEL[member.role]}
-                </td>
-                <td className="px-4 py-3 text-[12.5px] text-ink-muted">
-                  {new Date(member.joined_at).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </td>
+      <div className="dash-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
+                <th className="px-4 py-3">Member</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3 text-right">Joined</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {members.map((member) => {
+                const label = member.full_name ?? member.email ?? "Member";
+                const initials = label
+                  .split(/\s+/)
+                  .map((p) => p[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase();
+                return (
+                  <tr
+                    key={member.user_id}
+                    className="transition-colors hover:bg-muted/30"
+                  >
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8 rounded-lg border border-border">
+                          <AvatarFallback className="rounded-lg bg-muted text-xs font-semibold text-foreground">
+                            {initials}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground">
+                            {label}
+                          </p>
+                          {member.full_name && member.email && (
+                            <p className="truncate text-xs text-muted-foreground">
+                              {member.email}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex rounded-md border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground">
+                        {ROLE_LABEL[member.role]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs tabular-nums text-muted-foreground">
+                      {new Date(member.joined_at).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <p className="mt-3 text-[12px] leading-relaxed text-ink-muted">
-        Invitations are not implemented yet: they need an email provider and an
-        invitation table. Until then, members are added directly in the
-        database, and no invite button is shown.
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Email invitations are not enabled yet (requires an email provider and
+        invitation table). Members added directly in Supabase appear here
+        automatically.
       </p>
     </div>
   );

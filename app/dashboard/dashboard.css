@@ -1,0 +1,222 @@
+/* ==========================================================================
+   Cortex Dashboard Theme — Ported from Kiranism/next-shadcn-dashboard-starter
+   Default theme: Vercel (crisp monochrome surfaces, clean hairline borders,
+   high-contrast typography, amber/blue chart accents).
+   Scoped strictly to the dashboard route & its portals via
+   [data-dashboard-theme] on <html> and #cortex-dashboard.
+   ========================================================================== */
+
+/* Light mode (Vercel starter tokens) */
+html[data-dashboard-theme="light"],
+html[data-dashboard-theme="light"] #cortex-dashboard {
+  --background: 0 0% 99%;
+  --foreground: 0 0% 0%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 0%;
+  --primary: 0 0% 0%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 94%;
+  --secondary-foreground: 0 0% 0%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 42%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 90%;
+  --input: 0 0% 88%;
+  --ring: 0 0% 0%;
+
+  --sidebar: 0 0% 96%;
+  --sidebar-foreground: 0 0% 9%;
+  --sidebar-primary: 0 0% 0%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 89%;
+  --sidebar-accent-foreground: 0 0% 0%;
+  --sidebar-border: 0 0% 89%;
+  --sidebar-ring: 0 0% 0%;
+
+  --chart-1: 38 92% 50%;
+  --chart-2: 221 83% 53%;
+  --chart-3: 0 0% 58%;
+  --chart-4: 0 0% 82%;
+  --chart-5: 0 0% 38%;
+
+  /* Keep Cortex semantic aliases aligned inside dashboard */
+  --cx-bg: #fcfcfc;
+  --cx-surface: #ffffff;
+  --cx-surface-01: #f7f7f7;
+  --cx-surface-02: #f0f0f0;
+  --cx-surface-03: #e8e8e8;
+  --cx-surface-04: #e2e2e2;
+  --cx-fg: #09090b;
+  --cx-fg-02: #27272a;
+  --cx-text-sec: #52525b;
+  --cx-text-mid: #71717a;
+  --cx-text-tertiary: #a1a1aa;
+  --cx-border: rgba(0, 0, 0, 0.08);
+  --cx-accent: #18181b;
+  --cx-accent-hover: #000000;
+  --cx-accent-soft: #f4f4f5;
+  --cx-accent-border: rgba(0, 0, 0, 0.14);
+  --cx-accent-fg: #ffffff;
+  --cx-brand-solid: #09090b;
+  --cx-brand-solid-hover: #27272a;
+  --cx-success: #0f766e;
+  --cx-warning: #b45309;
+  --cx-danger: #dc2626;
+  --radius: 0.5rem;
+}
+
+/* Dark mode (Vercel starter tokens — default dashboard aesthetic) */
+#cortex-dashboard,
+html[data-dashboard-theme="dark"],
+html[data-dashboard-theme="dark"] #cortex-dashboard {
+  --background: 0 0% 2%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 5.5%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 5%;
+  --secondary: 0 0% 13%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 11%;
+  --muted-foreground: 0 0% 62%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 72% 58%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 15%;
+  --input: 0 0% 17%;
+  --ring: 0 0% 65%;
+
+  --sidebar: 0 0% 4.5%;
+  --sidebar-foreground: 0 0% 94%;
+  --sidebar-primary: 0 0% 98%;
+  --sidebar-primary-foreground: 0 0% 5%;
+  --sidebar-accent: 0 0% 13%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-border: 0 0% 14%;
+  --sidebar-ring: 0 0% 65%;
+
+  --chart-1: 38 92% 58%;
+  --chart-2: 217 91% 62%;
+  --chart-3: 0 0% 48%;
+  --chart-4: 0 0% 28%;
+  --chart-5: 0 0% 82%;
+
+  /* Keep Cortex semantic aliases aligned inside dashboard */
+  --cx-bg: #050505;
+  --cx-surface: #0e0e0e;
+  --cx-surface-01: #121212;
+  --cx-surface-02: #18181b;
+  --cx-surface-03: #1f1f23;
+  --cx-surface-04: #27272a;
+  --cx-fg: #fafafa;
+  --cx-fg-02: #e4e4e7;
+  --cx-text-sec: #a1a1aa;
+  --cx-text-mid: #8b8b95;
+  --cx-text-tertiary: #686872;
+  --cx-border: rgba(255, 255, 255, 0.1);
+  --cx-accent: #fafafa;
+  --cx-accent-hover: #e4e4e7;
+  --cx-accent-soft: #18181b;
+  --cx-accent-border: rgba(255, 255, 255, 0.18);
+  --cx-accent-fg: #09090b;
+  --cx-brand-solid: #fafafa;
+  --cx-brand-solid-hover: #e4e4e7;
+  --cx-success: #22c55e;
+  --cx-warning: #f59e0b;
+  --cx-danger: #f87171;
+  --radius: 0.5rem;
+}
+
+/* Override when explicitly set to light (higher specificity than #cortex-dashboard) */
+html[data-dashboard-theme="light"] #cortex-dashboard {
+  color-scheme: light;
+}
+
+html[data-dashboard-theme="dark"] #cortex-dashboard {
+  color-scheme: dark;
+}
+
+/* Ensure body does not double-scroll while dashboard inset shell owns the viewport */
+body:has(#cortex-dashboard) {
+  overflow: hidden;
+  background-color: hsl(var(--sidebar));
+  color: hsl(var(--foreground));
+}
+
+body:has(#cortex-dashboard) > div {
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+/* Clean thin scrollbars inside dashboard matching starter */
+#cortex-dashboard *,
+[data-dashboard-portal] * {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+#cortex-dashboard ::-webkit-scrollbar,
+[data-dashboard-portal] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#cortex-dashboard ::-webkit-scrollbar-track,
+[data-dashboard-portal] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#cortex-dashboard ::-webkit-scrollbar-thumb,
+[data-dashboard-portal] ::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+#cortex-dashboard ::-webkit-scrollbar-thumb:hover,
+[data-dashboard-portal] ::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--muted-foreground));
+}
+
+/* Dashboard card & surface normalization (clean starter cards without legacy gradient ring) */
+#cortex-dashboard .dash-card {
+  border-radius: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 1px 2px 0 hsl(0 0% 0% / 0.05);
+}
+
+/* Recharts crisp styling inside starter theme */
+#cortex-dashboard .recharts-cartesian-grid line {
+  stroke: hsl(var(--border));
+}
+
+#cortex-dashboard .recharts-cartesian-axis-tick-value {
+  fill: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+#cortex-dashboard .recharts-tooltip-cursor {
+  fill: hsl(var(--muted) / 0.45);
+  stroke: hsl(var(--border));
+}
+
+/* Hide scrollbars utility */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
