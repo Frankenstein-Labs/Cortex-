@@ -13,6 +13,7 @@ const DEMO_BACKEND = {
 const BACKENDS_KEY = "openhands-backends";
 const ACTIVE_KEY = "openhands-active-backend";
 const ONBOARDED_KEY = "openhands-onboarded";
+const CONSENT_KEY = "agent-canvas-consent";
 
 export default function CloudAgentPage() {
   const [ready, setReady] = useState(false);
@@ -30,6 +31,7 @@ export default function CloudAgentPage() {
         JSON.stringify({ backendId: DEMO_BACKEND.id }),
       );
       window.localStorage.setItem(ONBOARDED_KEY, "1");
+      window.localStorage.setItem(CONSENT_KEY, "0");
     } catch {
       // Storage unavailable: the workspace falls back to its own wizard.
     }
