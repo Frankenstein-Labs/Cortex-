@@ -26,6 +26,11 @@ const nextConfiguration = {
 
     return config;
   },
+  async redirects() {
+    // One platform: the domain opens on the Cortex workspace, not on a
+    // separate marketing page.
+    return [{ source: "/", destination: "/agent", permanent: false }];
+  },
   async rewrites() {
     // The agent workspace is a client-routed SPA served from public/agent.
     // afterFiles semantics let real assets win; unknown /agent/* paths fall
