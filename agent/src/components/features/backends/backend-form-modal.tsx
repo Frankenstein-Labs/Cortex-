@@ -158,12 +158,9 @@ function isValidHostUrl(host: string): boolean {
 
 const DEFAULT_OPENHANDS_CLOUD_HOST = "https://app.all-hands.dev";
 const LOCAL_BACKEND_COMMAND = "agent-canvas --backend-only --port 8001";
-const LOCAL_AGENT_SERVER_DOCS_URL =
-  "https://github.com/OpenHands/OpenHands/blob/main/docs/DEVELOPMENT.md#alternative-development-workflows";
-const REMOTE_AGENT_SERVER_DOCS_URL =
-  "https://github.com/OpenHands/OpenHands/blob/main/docs/SELF_HOSTING.md";
-const DEPLOYMENT_OPTIONS_URL =
-  "https://docs.openhands.dev/overview/introduction";
+const LOCAL_AGENT_SERVER_DOCS_URL = "https://cortexai.cc.cd";
+const REMOTE_AGENT_SERVER_DOCS_URL = "https://cortexai.cc.cd";
+const DEPLOYMENT_OPTIONS_URL = "https://cortexai.cc.cd";
 export type BackendConnectionMethod = "manual" | "cloud_login";
 
 export type BackendAddedSource = CloudConnectionSource;
@@ -817,7 +814,7 @@ function ManualConnectionColumn({
   submittingLabel,
   submitTestId,
   fixedKind,
-  showKindSelector = true,
+  showKindSelector = false,
 }: ManualConnectionColumnProps) {
   const { t } = useTranslation("openhands");
 
@@ -1366,7 +1363,7 @@ function AddBackendChooser({
 }) {
   const { t } = useTranslation("openhands");
   const [selectedOption, setSelectedOption] =
-    React.useState<AddBackendOption>("cloud");
+    React.useState<AddBackendOption>("agent-server");
   const [agentServerLocation, setAgentServerLocation] =
     React.useState<AgentServerLocation>("local");
   const panelId = "add-backend-selected-panel";
@@ -1488,26 +1485,9 @@ function AddBackendChooser({
         aria-label={t(I18nKey.BACKEND$CHOOSER_TITLE)}
         className={cn(
           "grid overflow-hidden rounded-lg border border-border",
-          canUseDigitalOcean ? "grid-cols-3" : "grid-cols-2",
+          canUseDigitalOcean ? "grid-cols-2" : "grid-cols-1",
         )}
       >
-        <BackendOptionTab
-          value="cloud"
-          selectedValue={selectedOption}
-          title={t(I18nKey.BACKEND$CLOUD_TITLE)}
-          description={t(I18nKey.BACKEND$CLOUD_OPTION_DESCRIPTION)}
-          icon={
-            <OpenHandsLogoWhite
-              width={32}
-              height={32}
-              data-testid="add-backend-option-cloud-logo"
-              className="text-contrast [&_path:not([fill=transparent])]:fill-current"
-            />
-          }
-          onSelect={setSelectedOption}
-          panelId={panelId}
-          testId="add-backend-option-cloud"
-        />
         <BackendOptionTab
           value="agent-server"
           selectedValue={selectedOption}

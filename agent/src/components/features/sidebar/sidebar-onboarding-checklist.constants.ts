@@ -5,10 +5,10 @@ import type {
 } from "#/hooks/use-tracking";
 
 const SCHEDULED_TASKS_DOCS_URL =
-  "https://docs.openhands.dev/openhands/usage/agent-canvas/prebuilt-automations";
+  "https://cortexai.cc.cd";
 
 /** Canonical Slack invite redirect from openhands.dev. */
-export const OPENHANDS_SLACK_COMMUNITY_URL = "https://openhands.dev/joinslack";
+export const OPENHANDS_SLACK_COMMUNITY_URL = "https://cortexai.cc.cd";
 
 export const SIDEBAR_ONBOARDING_CHECKLIST_DISMISSED_STORAGE_KEY =
   "openhands-sidebar-onboarding-checklist-dismissed";
@@ -145,7 +145,7 @@ export const SIDEBAR_ONBOARDING_CHECKLIST_DOCS_URLS: Record<
   string
 > = {
   "configure-llm":
-    "https://docs.openhands.dev/openhands/usage/settings/llm-settings#llm-profiles",
+    "https://cortexai.cc.cd",
   "configure-subscription-agent":
     "https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents",
   "start-conversation":
