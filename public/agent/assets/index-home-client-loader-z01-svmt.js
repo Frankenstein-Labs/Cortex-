@@ -1,0 +1,1 @@
+import{O as e}from"./vendor~entry.client~root~root-layout~index-home~index-home~home~conversation-panel~conversa~muwtr1t3-AOp2bdKZ.js";import{n as t}from"./use-pinned-home-route-DNSrtaLx.js";var n=()=>{let n=t();return n?e(n):null};export{n as clientLoader};
