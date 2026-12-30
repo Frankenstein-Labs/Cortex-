@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, CircleDashed, Info } from "lucide-react";
+import { Check, CircleDashed, Info } from "lucide-react";
 import PageHeader from "@/components/dashboard/page-header";
 import {
   MODULES,
@@ -122,13 +122,6 @@ export default function ModulePage({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
             >
               Check Database Setup
-            </Link>
-            <Link
-              href="/agent"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Open Cloud Agent
-              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </section>

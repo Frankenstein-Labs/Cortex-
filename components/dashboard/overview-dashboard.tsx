@@ -7,7 +7,6 @@ import { User } from "@supabase/supabase-js";
 import {
   Activity,
   ArrowUpRight,
-  Bot,
   Building2,
   Coins,
   CreditCard,
@@ -287,13 +286,6 @@ export default function OverviewDashboard({
             >
               <CreditCard className="h-4 w-4 text-muted-foreground" />
               Billing
-            </Link>
-            <Link
-              href="/agent"
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              <Bot className="h-4 w-4" />
-              Open Cloud Agent
             </Link>
           </>
         }

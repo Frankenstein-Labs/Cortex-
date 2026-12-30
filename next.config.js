@@ -26,15 +26,6 @@ const nextConfiguration = {
 
     return config;
   },
-  async rewrites() {
-    // The agent workspace is a client-routed SPA served from public/agent.
-    // afterFiles semantics let real assets win; unknown /agent/* paths fall
-    // back to the SPA entry so deep links keep working.
-    return [
-      { source: "/agent", destination: "/agent/index.html" },
-      { source: "/agent/:path*", destination: "/agent/index.html" },
-    ];
-  },
   async headers() {
     const longCache = "public, max-age=31536000, immutable";
     const mediaCache = "public, max-age=2592000, stale-while-revalidate=604800";
@@ -61,12 +52,6 @@ const nextConfiguration = {
   async redirects() {
     // remove this redirect in next pearapp release
     return [
-      {
-        // One platform: the domain opens on the Cortex workspace.
-        source: "/",
-        destination: "/agent",
-        permanent: false,
-      },
       {
         source: "/features/tab-autocomplete",
         destination: "/docs",

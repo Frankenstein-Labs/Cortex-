@@ -3,7 +3,6 @@ import {
   BarChart3,
   Bell,
   Blocks,
-  Bot,
   Boxes,
   Building2,
   CreditCard,
@@ -78,12 +77,6 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Platform",
     items: [
-      {
-        title: "Cloud Agent",
-        url: "/agent",
-        icon: Bot,
-        shortcut: ["A", "I"],
-      },
       {
         title: "Integrations",
         url: "/dashboard/integrations",

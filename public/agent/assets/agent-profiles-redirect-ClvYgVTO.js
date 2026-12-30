@@ -1,1 +1,0 @@
-import{o as e,t}from"./vendor~entry.client~root~root-layout~index-home~home~conversation-panel~conversation~launch~mpffgeza-VEOELH8_.js";import{a as n}from"./vendor-motion-BQA8CG9K.js";var r=n(),i=e(function(){return r.jsx(t,{to:`/agents`,replace:!0})});export{i as default};

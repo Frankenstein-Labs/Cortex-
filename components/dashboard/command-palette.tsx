@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
-  Bot,
   Search,
   Settings,
   UserRound,
@@ -90,7 +89,6 @@ export function CommandPaletteProvider({
                 className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
               >
                 {[
-                  { label: "Open Cloud Agent", url: "/agent", icon: Bot },
                   {
                     label: "Manage Organizations",
                     url: "/dashboard/organizations",

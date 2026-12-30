@@ -1,1 +1,0 @@
-import"./rolldown-runtime-9C0vUP4u.js";import{a as e,o as t}from"./vendor-motion-BQA8CG9K.js";t();var n=e(),r=e=>n.jsx(`svg`,{xmlns:`http://www.w3.org/2000/svg`,fill:`none`,viewBox:`0 0 24 24`,stroke:`currentColor`,strokeWidth:2,...e,children:n.jsx(`path`,{strokeLinecap:`round`,strokeLinejoin:`round`,d:`M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z`})});export{r as t};

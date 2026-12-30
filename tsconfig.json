@@ -40,8 +40,5 @@
     ".next/types/**/*.ts",
     ".contentlayer/generated"
   ],
-  "exclude": [
-    "agent",
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

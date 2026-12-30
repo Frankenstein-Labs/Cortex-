@@ -1,1 +1,0 @@
-import{a as e}from"./vendor-motion-BQA8CG9K.js";var t=e();function n(){return t.jsxs(`div`,{className:`flex flex-col gap-2.5`,children:[t.jsx(`div`,{className:`w-17.5 h-5 skeleton`}),t.jsx(`div`,{className:`w-full min-w-0 h-10 skeleton`})]})}export{n as t};

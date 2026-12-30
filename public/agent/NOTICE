@@ -1,9 +1,0 @@
-This directory contains a build of the OpenHands agent workspace frontend
-(https://github.com/All-Hands-AI/OpenHands), version 1.60.0, distributed
-under the MIT License. See LICENSE in this directory.
-
-Local changes before the build:
-  - display strings rebranded (OpenHands -> Cortex) in src/i18n/translation.json
-  - document title, description, favicon and web manifest replaced with Cortex's
-  - built with VITE_BASE_PATH=/agent and VITE_DO_NOT_TRACK=true
-  - served from public/agent by the Next.js application
