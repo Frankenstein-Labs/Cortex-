@@ -1,14 +1,43 @@
-import { Metadata } from "next/types";
-import { constructMetadata } from "@/lib/utils";
+"use client";
 
-export const metadata: Metadata = constructMetadata({
-  title: "Cloud agent",
-  noindex: true,
-  description: "Run a Cortex agent on a remote workspace.",
-  canonical: "/dashboard/cloud/agent",
-});
+import { useEffect, useState } from "react";
+
+const DEMO_BACKEND = {
+  id: "default-local",
+  name: "Local",
+  host: "https://agent.cortexai.cc.cd",
+  apiKey: "demo-session-key",
+  kind: "local",
+};
+
+const BACKENDS_KEY = "openhands-backends";
+const ACTIVE_KEY = "openhands-active-backend";
+const ONBOARDED_KEY = "openhands-onboarded";
 
 export default function CloudAgentPage() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(BACKENDS_KEY)) {
+        window.localStorage.setItem(
+          BACKENDS_KEY,
+          JSON.stringify([DEMO_BACKEND]),
+        );
+      }
+      window.localStorage.setItem(
+        ACTIVE_KEY,
+        JSON.stringify({ backendId: DEMO_BACKEND.id }),
+      );
+      window.localStorage.setItem(ONBOARDED_KEY, "1");
+    } catch {
+      // Storage unavailable: the workspace falls back to its own wizard.
+    }
+    setReady(true);
+  }, []);
+
+  if (!ready) return null;
+
   return (
     <iframe
       src="/agent"
