@@ -10,9 +10,9 @@ export const ONBOARDING_COMPLETED_STORAGE_KEY = "openhands-onboarded";
 function readCompletedFromStorage(): boolean {
   if (typeof window === "undefined") return true;
   try {
-    return (
-      window.localStorage.getItem(ONBOARDING_COMPLETED_STORAGE_KEY) !== null
-    );
+    // Skip the welcome flow entirely: the deployment ships with its own
+    // backend, so there is nothing for a visitor to connect.
+    return true;
   } catch {
     // Inaccessible localStorage (private mode, SSR, …) — assume the
     // user has already onboarded so we don't loop on every render.

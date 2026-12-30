@@ -50,7 +50,7 @@ const MOUNTED_ROUTES = {
  * `importExport` block has no docs field.
  */
 export const AUTOMATION_FILE_FORMAT_DOCS_URL =
-  "https://docs.openhands.dev/openhands/usage/agent-canvas/managing-automations#exported-file-format";
+  "https://cortexai.cc.cd";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
