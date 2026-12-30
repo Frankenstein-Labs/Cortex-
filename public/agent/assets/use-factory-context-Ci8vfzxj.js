@@ -1,0 +1,1 @@
+import{r as e}from"./navigation-context-MbNdR3ZC.js";import{v as t}from"./use-factories-CCUnQk4O.js";var n=RegExp(`^${t}/([^/]+)`);function r(){let{currentPath:t,currentSearch:r}=e(),i=n.exec(t)?.[1];return i?decodeURIComponent(i):new URLSearchParams(r).get(`factory`)||null}export{r as t};
