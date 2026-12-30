@@ -87,7 +87,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       {
         label: "Cloud Agent",
-        href: "/agent",
+        href: "/dashboard/cloud/agent",
         icon: Bot,
         status: "planned",
       },
