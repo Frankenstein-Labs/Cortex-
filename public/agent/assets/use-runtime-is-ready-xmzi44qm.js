@@ -1,1 +1,0 @@
-import{n as e}from"./use-select-conversation-tab-DDjU6C7V.js";import{F as t,O as n,P as r,k as i}from"./utils-BEyojJIm.js";import{t as a}from"./use-active-conversation-DU2m_5i2.js";var o=({allowAgentError:o=!1}={})=>{let{data:s}=a(),{curAgentState:c}=e(),l=o?t:r;return(n(s?.execution_status)||o&&i(s?.execution_status))&&!l.includes(c)};export{o as t};

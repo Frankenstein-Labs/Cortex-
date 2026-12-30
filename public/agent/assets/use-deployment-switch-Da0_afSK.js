@@ -1,1 +1,0 @@
-import{n as e}from"./active-backend-context-Czhz5J8-.js";import{t}from"./use-cloud-integrations-config-D8bS7hmX.js";import{r as n}from"./use-experimental-features-Bx94HD4h.js";function r(r,i){let{backend:a}=e(),o=a.kind===`cloud`,s=t(),c=n();return{isOn:o?s.data?.[r]===!0:c.data?.some(e=>e.key===i&&e.enabled)??!1,isLoading:o?s.isLoading:c.isLoading}}export{r as t};
