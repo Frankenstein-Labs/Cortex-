@@ -782,14 +782,6 @@ export function BackendConnectionOptions({
           submitTestId={manualSubmitTestId}
         />
       </div>
-
-      <div className="flex-1 min-w-0">
-        <CloudLoginColumn
-          onConnected={onConnected}
-          testIdRoot={testIdRoot}
-          analyticsSource={analyticsSource}
-        />
-      </div>
     </div>
   );
 }
