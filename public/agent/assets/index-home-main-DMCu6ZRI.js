@@ -1,0 +1,1 @@
+import{o as e}from"./vendor~entry.client~root~root-layout~index-home~home~conversation-panel~conversation~launch~mpffgeza-VEOELH8_.js";import{t}from"./home-BvxKx8PW.js";import"./index-home-client-loader-DJVseeTi.js";var n=e(t);export{n as default};

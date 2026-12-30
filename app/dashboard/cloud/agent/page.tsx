@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 const DEMO_BACKEND = {
   id: "default-local",
   name: "Local",
-  host: "https://agent.cortexai.cc.cd",
-  apiKey: "demo-session-key",
+  host: "https://work-2-xbfwewpvxqaesisy.prod-runtime.all-hands.dev",
+  apiKey: "cortex-demo-key",
   kind: "local",
 };
 
