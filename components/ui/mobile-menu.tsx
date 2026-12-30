@@ -202,7 +202,7 @@ export default function MobileMenu({
                 </AccordionItem>
               </Accordion>
               <MobileNavItem href="/pricing" onClick={() => setIsOpen(false)}>
-                Pricing
+                Payment
               </MobileNavItem>
             </ul>
           </nav>

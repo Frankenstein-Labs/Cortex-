@@ -4,9 +4,9 @@ import { Metadata } from "next/types";
 import { createClient } from "@/utils/supabase/server";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Pricing and plans",
+  title: "Plans and payment",
   description:
-    "Compare Cortex plans, monthly Cortex Credits and the Cortex editor downloads for Windows, macOS and Linux.",
+    "Pay for Cortex by card: monthly plan with Cortex Credits, one-off credit top-ups, and the free editor download for Windows, macOS and Linux.",
   canonical: "/pricing",
 });
 

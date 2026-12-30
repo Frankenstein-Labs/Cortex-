@@ -143,7 +143,7 @@ export default async function Header() {
                     </ListItem>
                   </ul>
                 </DropdownNavItem>
-                <NavItem href="/pricing">Pricing</NavItem>
+                <NavItem href="/pricing">Payment</NavItem>
                 <NavItem
                   href="https://github.com/Frankenstein-Labs/cortex-code"
                   target="_blank"
