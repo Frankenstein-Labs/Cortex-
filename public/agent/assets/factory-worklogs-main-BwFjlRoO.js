@@ -1,1 +1,0 @@
-import{o as e}from"./vendor~entry.client~root~root-layout~index-home~home~conversation-panel~conversation~launch~mpffgeza-VEOELH8_.js";import{t}from"./factory-page-BX8Y_esS.js";import{a as n}from"./vendor-motion-BQA8CG9K.js";import"./factory-worklogs-client-loader-CG2Cwlj4.js";var r=n(),i=e(function(){return r.jsx(t,{section:`worklogs`})});export{i as default};
