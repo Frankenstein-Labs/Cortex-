@@ -44,7 +44,7 @@ export default function CloudAgentPage() {
     <iframe
       src="/agent"
       title="Cortex Cloud Agent"
-      className="h-[calc(100dvh-3.5rem)] w-full border-0 bg-background"
+      className="h-[100dvh] w-full border-0 bg-background"
     />
   );
 }
