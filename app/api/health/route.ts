@@ -81,6 +81,33 @@ async function probeInference(): Promise<Check> {
     }
   }
 
+  const xai = process.env.XAI_API_KEY;
+  if (xai) {
+    const model = process.env.XAI_MODEL_ID ?? "grok-4";
+    try {
+      const res = await fetch("https://api.x.ai/v1/api-key", {
+        headers: { Authorization: `Bearer ${xai}` },
+        cache: "no-store",
+      });
+      const json = (await res.json()) as {
+        team_blocked?: boolean;
+        api_key_blocked?: boolean;
+        api_key_disabled?: boolean;
+      };
+      const blocked = Boolean(
+        json.team_blocked || json.api_key_blocked || json.api_key_disabled,
+      );
+      results.push({
+        ok: res.ok && !blocked,
+        detail: blocked
+          ? `xai ${model} team blocked (no credits)`
+          : `xai ${model} ok`,
+      });
+    } catch {
+      results.push({ ok: false, detail: `xai ${model} unreachable` });
+    }
+  }
+
   const anthropic = process.env.ANTHROPIC_API_KEY;
   if (anthropic) {
     const model = process.env.ANTHROPIC_MODEL_ID ?? "claude-sonnet-5-6";
