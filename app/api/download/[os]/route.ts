@@ -22,17 +22,16 @@ function pickAsset(assets: Asset[], os: string): Asset | undefined {
         find((n) => n.endsWith(".deb")) ||
         find((n) => n.includes("linux") && n.endsWith(".tar.gz"))
       );
+    // A bare ".zip" fallback would hand a Windows archive to a Mac user.
     case "mac-arm64":
       return (
         find((n) => n.includes("arm64") && n.endsWith(".dmg")) ||
-        find((n) => n.endsWith(".dmg")) ||
-        find((n) => n.includes("arm64") && n.endsWith(".zip"))
+        find((n) => n.includes("mac") && n.endsWith(".zip"))
       );
     case "mac-x64":
       return (
         find((n) => n.includes("x64") && n.endsWith(".dmg")) ||
-        find((n) => n.endsWith(".dmg")) ||
-        find((n) => n.includes("x64") && n.endsWith(".zip"))
+        find((n) => n.includes("mac") && n.endsWith(".zip"))
       );
     default:
       return undefined;
