@@ -30,6 +30,10 @@ const OPENAI_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_MODEL = process.env.OPENAI_MODEL_ID ?? "gpt-5.4-mini";
 const OPENAI_URL = "https://api.openai.com/v1";
 
+const XAI_KEY = process.env.XAI_API_KEY;
+const XAI_MODEL = process.env.XAI_MODEL_ID ?? "grok-4";
+const XAI_URL = "https://api.x.ai/v1";
+
 const HF_ROUTER = "https://router.huggingface.co/v1";
 const HF_MODEL = process.env.HF_CHAT_MODEL_ID ?? process.env.HF_MODEL_ID;
 const HF_TOKEN = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
@@ -37,6 +41,7 @@ const HF_TOKEN = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
 const ALL: Provider[] = [
   "groq",
   "gemini",
+  "xai",
   "anthropic",
   "openai",
   "deepseek",
@@ -46,6 +51,7 @@ const ALL: Provider[] = [
 type Provider =
   | "groq"
   | "gemini"
+  | "xai"
   | "anthropic"
   | "openai"
   | "deepseek"
@@ -62,6 +68,8 @@ function isConfigured(provider: Provider) {
       return Boolean(GROQ_KEY);
     case "gemini":
       return Boolean(GEMINI_KEY);
+    case "xai":
+      return Boolean(XAI_KEY);
     case "anthropic":
       return Boolean(ANTHROPIC_KEY);
     case "openai":
@@ -293,6 +301,30 @@ async function huggingFaceChat(
   };
 }
 
+async function xaiChat(
+  messages: Message[],
+  maxTokens: number,
+): Promise<Success | Failure> {
+  const res = await fetch(`${XAI_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${XAI_KEY}`,
+    },
+    body: JSON.stringify({
+      model: XAI_MODEL,
+      messages,
+      max_tokens: maxTokens,
+    }),
+  });
+
+  if (!res.ok) {
+    return { ok: false, status: res.status, detail: await res.text() };
+  }
+  const json = (await res.json()) as Record<string, unknown>;
+  return { ok: true, body: { ...json, provider: "xai", model: XAI_MODEL } };
+}
+
 async function openaiChat(
   messages: Message[],
   maxTokens: number,
@@ -379,6 +411,8 @@ function run(provider: Provider, messages: Message[], maxTokens: number) {
       return groqChat(messages, maxTokens);
     case "gemini":
       return geminiChat(messages, maxTokens);
+    case "xai":
+      return xaiChat(messages, maxTokens);
     case "anthropic":
       return anthropicChat(messages, maxTokens);
     case "openai":
@@ -395,7 +429,7 @@ async function chat(request: NextRequest & { user: User }) {
       {
         error: "No inference model configured",
         detail:
-          "Set GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, DEEPSEEK_API_KEY or HF_TOKEN",
+          "Set GROQ_API_KEY, GEMINI_API_KEY, XAI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, DEEPSEEK_API_KEY or HF_TOKEN",
       },
       { status: 503 },
     );
