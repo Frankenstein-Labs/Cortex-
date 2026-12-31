@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/utils/withAuth";
 import { User } from "@supabase/supabase-js";
+import { createAdminClient } from "@/utils/supabase/admin";
 
 // Server-side inference. Keys never reach the browser.
 //
@@ -76,6 +77,63 @@ function isConfigured(provider: Provider) {
       return Boolean(OPENAI_KEY);
     case "huggingface":
       return Boolean(HF_MODEL && HF_TOKEN);
+  }
+}
+
+type Usage = {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+};
+
+function normalizeUsage(raw: unknown): Usage | null {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Record<string, unknown>;
+  const num = (k: string) =>
+    typeof value[k] === "number" ? (value[k] as number) : undefined;
+  const usage: Usage = {
+    prompt_tokens: num("prompt_tokens"),
+    completion_tokens: num("completion_tokens"),
+    total_tokens: num("total_tokens"),
+  };
+  if (
+    usage.prompt_tokens === undefined &&
+    usage.completion_tokens === undefined &&
+    usage.total_tokens === undefined
+  ) {
+    return null;
+  }
+  return usage;
+}
+
+// Best effort: a missing table or a duplicate request id must never fail the
+// user's request. request_id is unique, so a retried call cannot double count.
+async function recordUsage(event: {
+  requestId: string;
+  userId: string;
+  provider: string;
+  model: string;
+  usage: Usage | null;
+  latencyMs: number;
+}) {
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase.from("ai_usage_events").insert({
+      request_id: event.requestId,
+      user_id: event.userId,
+      provider: event.provider,
+      model: event.model,
+      prompt_tokens: event.usage?.prompt_tokens ?? null,
+      completion_tokens: event.usage?.completion_tokens ?? null,
+      total_tokens: event.usage?.total_tokens ?? null,
+      latency_ms: event.latencyMs,
+      status: "ok",
+    });
+    if (error && error.code !== "23505") {
+      console.error("ai usage insert failed", error.message);
+    }
+  } catch (error) {
+    console.error("ai usage record failed", (error as Error).message);
   }
 }
 
@@ -211,7 +269,13 @@ async function geminiChat(
 
   const payload = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
+    usageMetadata?: {
+      promptTokenCount?: number;
+      candidatesTokenCount?: number;
+      totalTokenCount?: number;
+    };
   };
+  const usageMetadata = payload.usageMetadata;
   const text =
     payload.candidates?.[0]?.content?.parts
       ?.map((p) => p.text ?? "")
@@ -222,6 +286,11 @@ async function geminiChat(
       choices: [{ message: { role: "assistant", content: text } }],
       provider: "gemini",
       model: GEMINI_MODEL,
+      usage: {
+        prompt_tokens: usageMetadata?.promptTokenCount,
+        completion_tokens: usageMetadata?.candidatesTokenCount,
+        total_tokens: usageMetadata?.totalTokenCount,
+      },
     },
   };
 }
@@ -388,6 +457,7 @@ async function anthropicChat(
 
   const payload = (await res.json()) as {
     content?: { type: string; text?: string }[];
+    usage?: { input_tokens?: number; output_tokens?: number };
   };
   const text = (payload.content ?? [])
     .filter((part) => part.type === "text")
@@ -399,6 +469,13 @@ async function anthropicChat(
       choices: [{ message: { role: "assistant", content: text } }],
       provider: "anthropic",
       model: ANTHROPIC_MODEL,
+      usage: {
+        prompt_tokens: payload.usage?.input_tokens,
+        completion_tokens: payload.usage?.output_tokens,
+        total_tokens:
+          (payload.usage?.input_tokens ?? 0) +
+            (payload.usage?.output_tokens ?? 0) || undefined,
+      },
     },
   };
 }
@@ -451,6 +528,8 @@ async function chat(request: NextRequest & { user: User }) {
   }
   const maxTokens = max_tokens ?? 1024;
 
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  const startedAt = Date.now();
   const attempts: { provider: string; status: number; detail: string }[] = [];
   for (const provider of providers) {
     try {
@@ -467,6 +546,14 @@ async function chat(request: NextRequest & { user: User }) {
         attempts.push({ provider, status: 200, detail: "empty completion" });
         continue;
       }
+      await recordUsage({
+        requestId,
+        userId: request.user.id,
+        provider,
+        model: String(result.body.model ?? ""),
+        usage: normalizeUsage(result.body.usage),
+        latencyMs: Date.now() - startedAt,
+      });
       return NextResponse.json(result.body);
     } catch (error) {
       attempts.push({
