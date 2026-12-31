@@ -37,7 +37,7 @@ export async function middleware(request: NextRequest) {
 
   // Check if the route should be protected
   const protectedPaths = ["/api"];
-  const excludedPaths = ["/api/download", "/api/signup"];
+  const excludedPaths = ["/api/download", "/api/signup", "/api/health", "/api/editor"];
   const isProtectedRoute = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path),
   );
