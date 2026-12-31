@@ -31,12 +31,15 @@ function probeInference(): Check {
     return { ok: false, detail: "HF_TOKEN is missing" };
   }
   const chat = process.env.HF_CHAT_MODEL_ID;
+  if (chat) {
+    return { ok: true, detail: `chat model ${chat}` };
+  }
   const base = process.env.HF_MODEL_ID;
   return {
-    ok: Boolean(chat || base),
-    detail: chat
-      ? `chat model ${chat}`
-      : `completion model ${base ?? "(unset)"}`,
+    ok: false,
+    detail: base
+      ? `no chat model: completions fallback on ${base}, which the router may reject`
+      : "no inference model configured",
   };
 }
 
