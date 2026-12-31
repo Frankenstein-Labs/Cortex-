@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { User } from "@supabase/supabase-js";
 import { withAuth } from "@/utils/withAuth";
-import { createClient } from "@/utils/supabase/server";
+import { readBearerToken } from "@/utils/cors";
 
-const getDashboardUsage = async (request: NextRequest) => {
-  const supabase = createClient();
-
+// The desktop editor has no cookies: the session token is the bearer token it
+// sends, so the upstream usage call must forward that exact token.
+const getDashboardUsage = async (request: NextRequest & { user: User }) => {
   try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session) {
+    const token = readBearerToken(request.headers.get("authorization"));
+    if (!token) {
       return NextResponse.json(
-        { error: "Failed to get session" },
+        { error: "Missing bearer token" },
         { status: 401 },
       );
     }
@@ -27,7 +25,6 @@ const getDashboardUsage = async (request: NextRequest) => {
       );
     }
 
-    const token = session.access_token;
     const res = await fetch(`${process.env.PEARAI_SERVER_URL}/get-usage`, {
       method: "GET",
       headers: {

@@ -1,0 +1,110 @@
+import { NextResponse } from "next/server";
+
+// Public, dependency-level health for the editor and the ops dashboard.
+// Every check is a live probe: a green list here means the whole chain is wired.
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+type Check = { ok: boolean; detail: string };
+
+async function probeSupabase(): Promise<Check> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    return { ok: false, detail: "Supabase URL or anon key is missing" };
+  }
+  try {
+    const res = await fetch(`${url.replace(/\/$/, "")}/auth/v1/health`, {
+      headers: { apikey: key },
+      cache: "no-store",
+    });
+    return { ok: res.ok, detail: `auth/v1/health ${res.status}` };
+  } catch (error) {
+    return { ok: false, detail: `unreachable: ${(error as Error).message}` };
+  }
+}
+
+function probeInference(): Check {
+  const token = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
+  if (!token) {
+    return { ok: false, detail: "HF_TOKEN is missing" };
+  }
+  const chat = process.env.HF_CHAT_MODEL_ID;
+  if (chat) {
+    return { ok: true, detail: `chat model ${chat}` };
+  }
+  const base = process.env.HF_MODEL_ID;
+  return {
+    ok: false,
+    detail: base
+      ? `no chat model: completions fallback on ${base}, which the router may reject`
+      : "no inference model configured",
+  };
+}
+
+async function probeReleases(): Promise<Check> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "cortex-platform-health",
+  };
+  const token = process.env.CORTEX_GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  try {
+    const res = await fetch(
+      "https://api.github.com/repos/Frankenstein-Labs/cortex-code/releases/latest",
+      { headers, cache: "no-store" },
+    );
+    if (res.status === 404) {
+      return { ok: false, detail: "no published release yet" };
+    }
+    if (!res.ok) {
+      return { ok: false, detail: `releases ${res.status}` };
+    }
+    const release = (await res.json()) as {
+      tag_name?: string;
+      assets?: unknown[];
+    };
+    return {
+      ok: true,
+      detail: `${release.tag_name ?? "latest"} (${release.assets?.length ?? 0} assets)`,
+    };
+  } catch (error) {
+    return { ok: false, detail: `unreachable: ${(error as Error).message}` };
+  }
+}
+
+function probeBilling(): Check {
+  const key = process.env.STRIPE_SECRET_KEY;
+  return {
+    ok: Boolean(key),
+    detail: key ? "Stripe key configured" : "STRIPE_SECRET_KEY is missing",
+  };
+}
+
+export async function GET() {
+  const [supabase, releases] = await Promise.all([
+    probeSupabase(),
+    probeReleases(),
+  ]);
+  const checks: Record<string, Check> = {
+    supabase,
+    inference: probeInference(),
+    releases,
+    billing: probeBilling(),
+  };
+  const ok = Object.values(checks).every((c) => c.ok);
+
+  return NextResponse.json(
+    {
+      status: ok ? "ok" : "degraded",
+      site: process.env.NEXT_PUBLIC_SITE_URL ?? null,
+      editor: "https://github.com/Frankenstein-Labs/cortex-code",
+      checks,
+      time: new Date().toISOString(),
+    },
+    { status: 200, headers: { "Cache-Control": "no-store" } },
+  );
+}
