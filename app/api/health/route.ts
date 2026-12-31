@@ -81,6 +81,43 @@ async function probeInference(): Promise<Check> {
     }
   }
 
+  const anthropic = process.env.ANTHROPIC_API_KEY;
+  if (anthropic) {
+    const model = process.env.ANTHROPIC_MODEL_ID ?? "claude-sonnet-5-6";
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/models", {
+        headers: {
+          "x-api-key": anthropic,
+          "anthropic-version": "2023-06-01",
+        },
+        cache: "no-store",
+      });
+      results.push({
+        ok: res.ok,
+        detail: `anthropic ${model} key ${res.status} (credits unchecked)`,
+      });
+    } catch {
+      results.push({ ok: false, detail: `anthropic ${model} unreachable` });
+    }
+  }
+
+  const openai = process.env.OPENAI_API_KEY;
+  if (openai) {
+    const model = process.env.OPENAI_MODEL_ID ?? "gpt-5.4-mini";
+    try {
+      const res = await fetch("https://api.openai.com/v1/models", {
+        headers: { Authorization: `Bearer ${openai}` },
+        cache: "no-store",
+      });
+      results.push({
+        ok: res.ok,
+        detail: `openai ${model} key ${res.status} (credits unchecked)`,
+      });
+    } catch {
+      results.push({ ok: false, detail: `openai ${model} unreachable` });
+    }
+  }
+
   const hfToken = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
   if (hfToken) {
     const chat = process.env.HF_CHAT_MODEL_ID;
