@@ -26,6 +26,23 @@ async function probeSupabase(): Promise<Check> {
 }
 
 async function probeInference(): Promise<Check> {
+  const groq = process.env.GROQ_API_KEY;
+  if (groq) {
+    const model = process.env.GROQ_MODEL_ID ?? "openai/gpt-oss-120b";
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/models", {
+        headers: { Authorization: `Bearer ${groq}` },
+        cache: "no-store",
+      });
+      return { ok: res.ok, detail: `groq ${model} (${res.status})` };
+    } catch (error) {
+      return {
+        ok: false,
+        detail: `groq unreachable: ${(error as Error).message}`,
+      };
+    }
+  }
+
   const gemini = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
   const model = process.env.GEMINI_MODEL_ID ?? "gemini-3.5-flash-lite";
   if (gemini) {
