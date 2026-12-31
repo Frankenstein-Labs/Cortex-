@@ -21,13 +21,35 @@ const GEMINI_KEY = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL_ID ?? "gemini-3.5-flash-lite";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta";
 
+const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL_ID ?? "claude-sonnet-5-6";
+const ANTHROPIC_URL = "https://api.anthropic.com/v1";
+const ANTHROPIC_VERSION = "2023-06-01";
+
+const OPENAI_KEY = process.env.OPENAI_API_KEY;
+const OPENAI_MODEL = process.env.OPENAI_MODEL_ID ?? "gpt-5.4-mini";
+const OPENAI_URL = "https://api.openai.com/v1";
+
 const HF_ROUTER = "https://router.huggingface.co/v1";
 const HF_MODEL = process.env.HF_CHAT_MODEL_ID ?? process.env.HF_MODEL_ID;
 const HF_TOKEN = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
 
-const ALL: Provider[] = ["deepseek", "groq", "gemini", "huggingface"];
+const ALL: Provider[] = [
+  "groq",
+  "gemini",
+  "anthropic",
+  "openai",
+  "deepseek",
+  "huggingface",
+];
 
-type Provider = "deepseek" | "groq" | "gemini" | "huggingface";
+type Provider =
+  | "groq"
+  | "gemini"
+  | "anthropic"
+  | "openai"
+  | "deepseek"
+  | "huggingface";
 type Message = { role: string; content: string };
 type Failure = { ok: false; status: number; detail: string };
 type Success = { ok: true; body: Record<string, unknown> };
@@ -40,6 +62,10 @@ function isConfigured(provider: Provider) {
       return Boolean(GROQ_KEY);
     case "gemini":
       return Boolean(GEMINI_KEY);
+    case "anthropic":
+      return Boolean(ANTHROPIC_KEY);
+    case "openai":
+      return Boolean(OPENAI_KEY);
     case "huggingface":
       return Boolean(HF_MODEL && HF_TOKEN);
   }
@@ -267,6 +293,84 @@ async function huggingFaceChat(
   };
 }
 
+async function openaiChat(
+  messages: Message[],
+  maxTokens: number,
+): Promise<Success | Failure> {
+  const res = await fetch(`${OPENAI_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${OPENAI_KEY}`,
+    },
+    body: JSON.stringify({
+      model: OPENAI_MODEL,
+      messages,
+      max_completion_tokens: maxTokens,
+    }),
+  });
+
+  if (!res.ok) {
+    return { ok: false, status: res.status, detail: await res.text() };
+  }
+  const json = (await res.json()) as Record<string, unknown>;
+  return {
+    ok: true,
+    body: { ...json, provider: "openai", model: OPENAI_MODEL },
+  };
+}
+
+async function anthropicChat(
+  messages: Message[],
+  maxTokens: number,
+): Promise<Success | Failure> {
+  const system = messages
+    .filter((m) => m.role === "system")
+    .map((m) => m.content)
+    .join("\n\n");
+  const turns = messages
+    .filter((m) => m.role !== "system")
+    .map((m) => ({
+      role: m.role === "assistant" ? "assistant" : "user",
+      content: m.content,
+    }));
+
+  const res = await fetch(`${ANTHROPIC_URL}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": ANTHROPIC_KEY as string,
+      "anthropic-version": ANTHROPIC_VERSION,
+    },
+    body: JSON.stringify({
+      model: ANTHROPIC_MODEL,
+      max_tokens: maxTokens,
+      ...(system ? { system } : {}),
+      messages: turns,
+    }),
+  });
+
+  if (!res.ok) {
+    return { ok: false, status: res.status, detail: await res.text() };
+  }
+
+  const payload = (await res.json()) as {
+    content?: { type: string; text?: string }[];
+  };
+  const text = (payload.content ?? [])
+    .filter((part) => part.type === "text")
+    .map((part) => part.text ?? "")
+    .join("");
+  return {
+    ok: true,
+    body: {
+      choices: [{ message: { role: "assistant", content: text } }],
+      provider: "anthropic",
+      model: ANTHROPIC_MODEL,
+    },
+  };
+}
+
 function run(provider: Provider, messages: Message[], maxTokens: number) {
   switch (provider) {
     case "deepseek":
@@ -275,6 +379,10 @@ function run(provider: Provider, messages: Message[], maxTokens: number) {
       return groqChat(messages, maxTokens);
     case "gemini":
       return geminiChat(messages, maxTokens);
+    case "anthropic":
+      return anthropicChat(messages, maxTokens);
+    case "openai":
+      return openaiChat(messages, maxTokens);
     case "huggingface":
       return huggingFaceChat(messages, maxTokens);
   }
@@ -287,7 +395,7 @@ async function chat(request: NextRequest & { user: User }) {
       {
         error: "No inference model configured",
         detail:
-          "Set DEEPSEEK_API_KEY, GROQ_API_KEY, GEMINI_API_KEY or HF_TOKEN",
+          "Set GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, DEEPSEEK_API_KEY or HF_TOKEN",
       },
       { status: 503 },
     );
