@@ -26,6 +26,33 @@ async function probeSupabase(): Promise<Check> {
 }
 
 async function probeInference(): Promise<Check> {
+  const results: Check[] = [];
+
+  const deepseek = process.env.DEEPSEEK_API_KEY;
+  if (deepseek) {
+    const model = process.env.DEEPSEEK_MODEL_ID ?? "deepseek-flash";
+    try {
+      const res = await fetch("https://api.deepseek.com/user/balance", {
+        headers: { Authorization: `Bearer ${deepseek}` },
+        cache: "no-store",
+      });
+      const json = (await res.json()) as {
+        is_available?: boolean;
+        balance_infos?: { total_balance?: string; currency?: string }[];
+      };
+      const balance = json.balance_infos?.[0];
+      const amount = balance
+        ? `${balance.total_balance} ${balance.currency}`
+        : "unknown";
+      results.push({
+        ok: Boolean(json.is_available),
+        detail: `deepseek ${model} balance ${amount}${json.is_available ? "" : " (unavailable)"}`,
+      });
+    } catch {
+      results.push({ ok: false, detail: `deepseek ${model} unreachable` });
+    }
+  }
+
   const groq = process.env.GROQ_API_KEY;
   if (groq) {
     const model = process.env.GROQ_MODEL_ID ?? "openai/gpt-oss-120b";
@@ -34,45 +61,48 @@ async function probeInference(): Promise<Check> {
         headers: { Authorization: `Bearer ${groq}` },
         cache: "no-store",
       });
-      return { ok: res.ok, detail: `groq ${model} (${res.status})` };
-    } catch (error) {
-      return {
-        ok: false,
-        detail: `groq unreachable: ${(error as Error).message}`,
-      };
+      results.push({ ok: res.ok, detail: `groq ${model} (${res.status})` });
+    } catch {
+      results.push({ ok: false, detail: `groq ${model} unreachable` });
     }
   }
 
   const gemini = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
-  const model = process.env.GEMINI_MODEL_ID ?? "gemini-3.5-flash-lite";
   if (gemini) {
+    const model = process.env.GEMINI_MODEL_ID ?? "gemini-3.5-flash-lite";
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}`,
         { headers: { "x-goog-api-key": gemini }, cache: "no-store" },
       );
-      return { ok: res.ok, detail: `gemini ${model} (${res.status})` };
-    } catch (error) {
-      return {
-        ok: false,
-        detail: `gemini unreachable: ${(error as Error).message}`,
-      };
+      results.push({ ok: res.ok, detail: `gemini ${model} (${res.status})` });
+    } catch {
+      results.push({ ok: false, detail: `gemini ${model} unreachable` });
     }
   }
 
-  if (!(process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN)) {
-    return { ok: false, detail: "no GEMINI_API_KEY and no HF_TOKEN" };
+  const hfToken = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
+  if (hfToken) {
+    const chat = process.env.HF_CHAT_MODEL_ID;
+    if (chat) {
+      results.push({ ok: true, detail: `huggingface ${chat}` });
+    } else {
+      const base = process.env.HF_MODEL_ID;
+      results.push({
+        ok: false,
+        detail: base
+          ? `huggingface completions fallback on ${base}`
+          : "huggingface: no model configured",
+      });
+    }
   }
-  const chat = process.env.HF_CHAT_MODEL_ID;
-  if (chat) {
-    return { ok: true, detail: `huggingface chat model ${chat}` };
+
+  if (!results.length) {
+    return { ok: false, detail: "no inference provider configured" };
   }
-  const base = process.env.HF_MODEL_ID;
   return {
-    ok: false,
-    detail: base
-      ? `no chat model: completions fallback on ${base}, which the router may reject`
-      : "no inference model configured",
+    ok: results.some((r) => r.ok),
+    detail: results.map((r) => r.detail).join(" | "),
   };
 }
 
