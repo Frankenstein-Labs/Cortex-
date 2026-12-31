@@ -4,13 +4,15 @@ import { User } from "@supabase/supabase-js";
 
 // Server-side inference. Keys never reach the browser.
 //
-// Provider order, first one configured wins:
-//   1. Groq (GROQ_API_KEY)      - OpenAI-compatible, fastest.
-//   2. Google Gemini (GEMINI_API_KEY).
-//   3. Hugging Face router (HF_TOKEN). HF_MODEL_ID may be a base (non-chat)
-//      model such as Frankenstein-Labs/Cortex.0, so a 400 "not a chat model"
-//      falls back to /v1/completions.
-// AI_PROVIDER forces one of "groq" | "gemini" | "huggingface".
+// Providers are tried in order until one answers; a 402/429/5xx or an empty
+// completion moves on to the next one. Default order:
+//   deepseek -> groq -> gemini -> huggingface
+// Override with AI_PROVIDER_ORDER="groq,gemini", or pin a single provider with
+// AI_PROVIDER=deepseek (then there is no fallback).
+const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
+const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL_ID ?? "deepseek-flash";
+const DEEPSEEK_URL = "https://api.deepseek.com";
+
 const GROQ_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = process.env.GROQ_MODEL_ID ?? "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1";
@@ -23,27 +25,71 @@ const HF_ROUTER = "https://router.huggingface.co/v1";
 const HF_MODEL = process.env.HF_CHAT_MODEL_ID ?? process.env.HF_MODEL_ID;
 const HF_TOKEN = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
 
-type Provider = "groq" | "gemini" | "huggingface";
+const ALL: Provider[] = ["deepseek", "groq", "gemini", "huggingface"];
+
+type Provider = "deepseek" | "groq" | "gemini" | "huggingface";
 type Message = { role: string; content: string };
 type Failure = { ok: false; status: number; detail: string };
 type Success = { ok: true; body: Record<string, unknown> };
 
-function hfToken() {
-  return HF_TOKEN;
+function isConfigured(provider: Provider) {
+  switch (provider) {
+    case "deepseek":
+      return Boolean(DEEPSEEK_KEY);
+    case "groq":
+      return Boolean(GROQ_KEY);
+    case "gemini":
+      return Boolean(GEMINI_KEY);
+    case "huggingface":
+      return Boolean(HF_MODEL && HF_TOKEN);
+  }
 }
 
-function pickProvider(): Provider | null {
-  const available: Record<Provider, boolean> = {
-    groq: Boolean(GROQ_KEY),
-    gemini: Boolean(GEMINI_KEY),
-    huggingface: Boolean(HF_MODEL && hfToken()),
-  };
+function chain(): Provider[] {
   const forced = process.env.AI_PROVIDER?.toLowerCase() as Provider | undefined;
-  if (forced && available[forced]) {
-    return forced;
+  if (forced && ALL.includes(forced) && isConfigured(forced)) {
+    return [forced];
   }
-  const order: Provider[] = ["groq", "gemini", "huggingface"];
-  return order.find((p) => available[p]) ?? null;
+  const order = (process.env.AI_PROVIDER_ORDER ?? ALL.join(","))
+    .split(",")
+    .map((name) => name.trim().toLowerCase() as Provider);
+  return order.filter((p) => ALL.includes(p) && isConfigured(p));
+}
+
+function contentOf(body: Record<string, unknown>) {
+  const choices = body.choices as
+    | { message?: { content?: string }; text?: string }[]
+    | undefined;
+  const first = choices?.[0];
+  return (first?.message?.content ?? first?.text ?? "").trim();
+}
+
+async function deepseekChat(
+  messages: Message[],
+  maxTokens: number,
+): Promise<Success | Failure> {
+  const res = await fetch(`${DEEPSEEK_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${DEEPSEEK_KEY}`,
+    },
+    body: JSON.stringify({
+      model: DEEPSEEK_MODEL,
+      messages,
+      max_tokens: maxTokens,
+      stream: false,
+    }),
+  });
+
+  if (!res.ok) {
+    return { ok: false, status: res.status, detail: await res.text() };
+  }
+  const json = (await res.json()) as Record<string, unknown>;
+  return {
+    ok: true,
+    body: { ...json, provider: "deepseek", model: DEEPSEEK_MODEL },
+  };
 }
 
 async function groqChat(
@@ -161,7 +207,7 @@ async function huggingFaceChat(
 ): Promise<Success | Failure> {
   const headers = {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${hfToken()}`,
+    Authorization: `Bearer ${HF_TOKEN}`,
   };
 
   const chat = await fetch(`${HF_ROUTER}/chat/completions`, {
@@ -221,51 +267,78 @@ async function huggingFaceChat(
   };
 }
 
+function run(provider: Provider, messages: Message[], maxTokens: number) {
+  switch (provider) {
+    case "deepseek":
+      return deepseekChat(messages, maxTokens);
+    case "groq":
+      return groqChat(messages, maxTokens);
+    case "gemini":
+      return geminiChat(messages, maxTokens);
+    case "huggingface":
+      return huggingFaceChat(messages, maxTokens);
+  }
+}
+
 async function chat(request: NextRequest & { user: User }) {
-  const provider = pickProvider();
-  if (!provider) {
+  const providers = chain();
+  if (!providers.length) {
     return NextResponse.json(
       {
         error: "No inference model configured",
-        detail: "Set GROQ_API_KEY, GEMINI_API_KEY or HF_CHAT_MODEL_ID",
+        detail:
+          "Set DEEPSEEK_API_KEY, GROQ_API_KEY, GEMINI_API_KEY or HF_TOKEN",
       },
       { status: 503 },
     );
   }
 
+  let payload: { messages?: Message[]; max_tokens?: number };
   try {
-    const { messages, max_tokens } = await request.json();
-    if (!Array.isArray(messages)) {
-      return NextResponse.json(
-        { error: "messages must be an array" },
-        { status: 400 },
-      );
-    }
-
-    const maxTokens = max_tokens ?? 1024;
-    const result =
-      provider === "groq"
-        ? await groqChat(messages, maxTokens)
-        : provider === "gemini"
-          ? await geminiChat(messages, maxTokens)
-          : await huggingFaceChat(messages, maxTokens);
-
-    if (!result.ok) {
-      return NextResponse.json(
-        {
-          error: "Inference failed",
-          provider,
-          detail: result.detail.slice(0, 500),
-        },
-        { status: result.status },
-      );
-    }
-
-    return NextResponse.json(result.body);
-  } catch (error) {
-    console.error("ai chat error", error);
-    return NextResponse.json({ error: "Inference failed" }, { status: 500 });
+    payload = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
+
+  const { messages, max_tokens } = payload;
+  if (!Array.isArray(messages)) {
+    return NextResponse.json(
+      { error: "messages must be an array" },
+      { status: 400 },
+    );
+  }
+  const maxTokens = max_tokens ?? 1024;
+
+  const attempts: { provider: string; status: number; detail: string }[] = [];
+  for (const provider of providers) {
+    try {
+      const result = await run(provider, messages, maxTokens);
+      if (!result.ok) {
+        attempts.push({
+          provider,
+          status: result.status,
+          detail: result.detail.slice(0, 300),
+        });
+        continue;
+      }
+      if (!contentOf(result.body)) {
+        attempts.push({ provider, status: 200, detail: "empty completion" });
+        continue;
+      }
+      return NextResponse.json(result.body);
+    } catch (error) {
+      attempts.push({
+        provider,
+        status: 502,
+        detail: (error as Error).message,
+      });
+    }
+  }
+
+  return NextResponse.json(
+    { error: "Inference failed", attempts },
+    { status: attempts[0]?.status ?? 502 },
+  );
 }
 
 export const POST = withAuth(chat);
