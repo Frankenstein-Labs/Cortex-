@@ -101,9 +101,10 @@ function probeBilling(): Check {
 }
 
 export async function GET() {
-  const [supabase, releases] = await Promise.all([
+  const [supabase, releases, inference] = await Promise.all([
     probeSupabase(),
     probeReleases(),
+    probeInference(),
   ]);
   const checks: Record<string, Check> = {
     supabase,
