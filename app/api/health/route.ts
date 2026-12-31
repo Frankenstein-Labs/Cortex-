@@ -25,14 +25,30 @@ async function probeSupabase(): Promise<Check> {
   }
 }
 
-function probeInference(): Check {
-  const token = process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN;
-  if (!token) {
-    return { ok: false, detail: "HF_TOKEN is missing" };
+async function probeInference(): Promise<Check> {
+  const gemini = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
+  const model = process.env.GEMINI_MODEL_ID ?? "gemini-3.5-flash-lite";
+  if (gemini) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}`,
+        { headers: { "x-goog-api-key": gemini }, cache: "no-store" },
+      );
+      return { ok: res.ok, detail: `gemini ${model} (${res.status})` };
+    } catch (error) {
+      return {
+        ok: false,
+        detail: `gemini unreachable: ${(error as Error).message}`,
+      };
+    }
+  }
+
+  if (!(process.env.HF_TOKEN ?? process.env.HUGGINGFACE_API_TOKEN)) {
+    return { ok: false, detail: "no GEMINI_API_KEY and no HF_TOKEN" };
   }
   const chat = process.env.HF_CHAT_MODEL_ID;
   if (chat) {
-    return { ok: true, detail: `chat model ${chat}` };
+    return { ok: true, detail: `huggingface chat model ${chat}` };
   }
   const base = process.env.HF_MODEL_ID;
   return {
@@ -91,7 +107,7 @@ export async function GET() {
   ]);
   const checks: Record<string, Check> = {
     supabase,
-    inference: probeInference(),
+    inference,
     releases,
     billing: probeBilling(),
   };
