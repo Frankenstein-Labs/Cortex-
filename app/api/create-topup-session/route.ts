@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import Stripe from "stripe";
 import { User } from "@supabase/supabase-js";
 import { withAuth } from "@/utils/withAuth";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
-import { STRIPE_PRICE_IDS } from "@/utils/constants";
+import { CREDIT_PACKS } from "@/lib/billing-catalog";
 
 export const runtime = "nodejs";
-
-const PACKS = STRIPE_PRICE_IDS.TOP_UP_CREDITS;
 
 function siteUrl(request: NextRequest) {
   return (
@@ -46,22 +45,33 @@ async function createTopUpSession(request: NextRequest & { user: User }) {
     );
   }
 
-  const credits = Number(amount);
-  const priceId = PACKS[credits];
-  if (!Number.isInteger(credits) || !priceId) {
+  const pack = CREDIT_PACKS[Number(amount)];
+  if (!pack) {
     return NextResponse.json({ error: "Unknown credit pack" }, { status: 400 });
   }
+
+  const configured = process.env[pack.priceIdEnv];
+  const lineItem: Stripe.Checkout.SessionCreateParams.LineItem = configured
+    ? { price: configured, quantity: 1 }
+    : {
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: pack.unitAmount,
+          product_data: { name: pack.name },
+        },
+      };
 
   try {
     const origin = siteUrl(request);
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [lineItem],
       client_reference_id: request.user.id,
       customer_email: request.user.email ?? undefined,
       // The webhook credits this many credits to metadata.user_id on
       // checkout.session.completed.
-      metadata: { user_id: request.user.id, credits: String(credits) },
+      metadata: { user_id: request.user.id, credits: String(pack.credits) },
       allow_promotion_codes: true,
       success_url: `${origin}/dashboard/billing?topup=success`,
       cancel_url: `${origin}/topup?topup=cancelled`,

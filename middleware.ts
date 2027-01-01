@@ -42,6 +42,8 @@ export async function middleware(request: NextRequest) {
     "/api/signup",
     "/api/health",
     "/api/editor",
+    // Stripe delivers with no session; the route verifies the signature itself.
+    "/api/webhooks",
   ];
   const isProtectedRoute = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path),

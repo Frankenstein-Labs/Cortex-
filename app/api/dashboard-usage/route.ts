@@ -7,8 +7,8 @@ export const runtime = "nodejs";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-/** 1 credit is 1 cent: the plan allowance is stored in cents everywhere. */
-const CREDIT_TO_USD = 0.01;
+/** 1 credit is 1 USD, the rate the top-up page sells at. */
+const CREDIT_TO_USD = 1;
 
 function round(value: number) {
   return Math.round(value * 100) / 100;
