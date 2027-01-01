@@ -144,9 +144,9 @@ export const constructMetadata = ({
     creator: SITE_CREATOR,
     publisher: SITE_ORG,
     icons: {
-      icon: "/favicon.ico",
+      icon: ["/icon.svg", "/favicon.ico"],
       shortcut: "/favicon.ico",
-      apple: "/favicon.ico",
+      apple: "/apple-touch-icon.png",
     },
     alternates: canonical ? { canonical } : undefined,
     robots: {
