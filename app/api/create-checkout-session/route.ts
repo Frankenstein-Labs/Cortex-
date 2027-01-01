@@ -1,16 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
+import Stripe from "stripe";
 import { User } from "@supabase/supabase-js";
 import { withAuth } from "@/utils/withAuth";
 import { createClient } from "@/utils/supabase/server";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { PLANS, PlanId } from "@/lib/billing-catalog";
 import { STRIPE_PRICE_IDS } from "@/utils/constants";
 
 export const runtime = "nodejs";
 
-const PLAN_PRICE_IDS = new Set<string>([
-  STRIPE_PRICE_IDS.MONTHLY,
-  STRIPE_PRICE_IDS.ANNUAL,
-]);
+/** Legacy callers send a price id; map the ones we know back to a plan. */
+function resolvePlan(plan: unknown, priceId: unknown): PlanId | null {
+  if (plan === "monthly" || plan === "annual") return plan;
+  if (priceId === STRIPE_PRICE_IDS.MONTHLY) return "monthly";
+  if (priceId === STRIPE_PRICE_IDS.ANNUAL) return "annual";
+  return null;
+}
+
+function lineItem(
+  planId: PlanId,
+): Stripe.Checkout.SessionCreateParams.LineItem {
+  const plan = PLANS[planId];
+  const configured = process.env[plan.priceIdEnv];
+  if (configured) return { price: configured, quantity: 1 };
+  return {
+    quantity: 1,
+    price_data: {
+      currency: "usd",
+      unit_amount: plan.unitAmount,
+      recurring: { interval: plan.interval },
+      product_data: { name: plan.name },
+    },
+  };
+}
 
 function siteUrl(request: NextRequest) {
   return (
@@ -52,28 +74,31 @@ async function createCheckoutSession(request: NextRequest & { user: User }) {
     );
   }
 
-  let priceId: unknown;
+  let body: { plan?: unknown; priceId?: unknown };
   try {
-    ({ priceId } = await request.json());
+    body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (typeof priceId !== "string" || !PLAN_PRICE_IDS.has(priceId)) {
-    return NextResponse.json({ error: "Unknown plan price" }, { status: 400 });
+  const planId = resolvePlan(body.plan, body.priceId);
+  if (!planId) {
+    return NextResponse.json({ error: "Unknown plan" }, { status: 400 });
   }
 
   try {
     const origin = siteUrl(request);
     const session = await getStripe().checkout.sessions.create({
       mode: "subscription",
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [lineItem(planId)],
       client_reference_id: request.user.id,
       customer_email: request.user.email ?? undefined,
-      metadata: { user_id: request.user.id },
+      metadata: { user_id: request.user.id, plan: planId },
       // The webhook reads the owner from the subscription metadata, so it must
       // be set at creation time: a checkout session can finish without one.
-      subscription_data: { metadata: { user_id: request.user.id } },
+      subscription_data: {
+        metadata: { user_id: request.user.id, plan: planId },
+      },
       allow_promotion_codes: true,
       success_url: `${origin}/dashboard/billing?checkout=success`,
       cancel_url: `${origin}/pricing?checkout=cancelled`,

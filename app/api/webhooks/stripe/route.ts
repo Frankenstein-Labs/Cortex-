@@ -33,6 +33,59 @@ async function upsertSubscription(admin: Admin, sub: Stripe.Subscription) {
   await admin
     .from("subscriptions")
     .upsert(row, { onConflict: "subscription_id" });
+
+  await grantPlanAllowance(admin, sub, userId);
+}
+
+/**
+ * Credits granted per period. The Stripe price wins when it carries a
+ * `credits` metadata value; otherwise the price in USD is the allowance
+ * (1 credit = 1 USD, as the top-up page sells them).
+ */
+function planCredits(sub: Stripe.Subscription): number {
+  const price = sub.items.data[0]?.price;
+  const fromMetadata = Number(price?.metadata?.credits);
+  if (Number.isFinite(fromMetadata) && fromMetadata > 0) return fromMetadata;
+  return price?.unit_amount ? Math.round(price.unit_amount / 100) : 0;
+}
+
+async function grantPlanAllowance(
+  admin: Admin,
+  sub: Stripe.Subscription,
+  userId: string,
+) {
+  if (sub.status !== "active" && sub.status !== "trialing") return;
+
+  const credits = planCredits(sub);
+  if (credits <= 0) return;
+
+  const periodStart = new Date(sub.current_period_start * 1000).toISOString();
+  const periodEnd = new Date(sub.current_period_end * 1000).toISOString();
+
+  const { data: existing } = await admin
+    .from("usage")
+    .select("id, credits_limit")
+    .eq("user_id", userId)
+    .eq("period_start", periodStart);
+
+  if (!existing || existing.length === 0) {
+    await admin.from("usage").insert({
+      user_id: userId,
+      period_start: periodStart,
+      period_end: periodEnd,
+      credits_used: 0,
+      credits_limit: credits,
+    });
+    return;
+  }
+
+  // Renewals move period_end forward; a paid allowance is never lowered here.
+  if (!existing[0].credits_limit) {
+    await admin
+      .from("usage")
+      .update({ credits_limit: credits, period_end: periodEnd })
+      .eq("id", existing[0].id);
+  }
 }
 
 export async function POST(request: NextRequest) {
