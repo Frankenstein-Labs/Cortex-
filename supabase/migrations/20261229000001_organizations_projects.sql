@@ -1,8 +1,23 @@
 -- Multi-tenant foundation: organizations own every resource below them.
 -- Existing tables (profiles, subscriptions, usage, ...) stay user-scoped.
+--
+-- Superseded in part by 20261231000002_org_invitations_hardening.sql, which drops
+-- org_members_write_admin and the log write policies. Re-running this file alone
+-- recreates them, so always re-apply the hardening migration afterwards and check
+-- supabase/tests/policy_invariants.sql.
 
-create type public.org_role as enum ('owner', 'admin', 'developer', 'viewer');
-create type public.session_status as enum ('queued', 'running', 'idle', 'stopped', 'failed');
+do $$
+begin
+  if not exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                  where n.nspname = 'public' and t.typname = 'org_role') then
+    create type public.org_role as enum ('owner', 'admin', 'developer', 'viewer');
+  end if;
+  if not exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                  where n.nspname = 'public' and t.typname = 'session_status') then
+    create type public.session_status as enum ('queued', 'running', 'idle', 'stopped', 'failed');
+  end if;
+end;
+$$;
 
 create table if not exists public.organizations (
   id uuid primary key default gen_random_uuid(),
@@ -214,15 +229,20 @@ begin
 end;
 $$;
 
+drop policy if exists organizations_select_member on public.organizations;
 create policy organizations_select_member on public.organizations
   for select using (public.has_org_role(id));
+drop policy if exists organizations_update_admin on public.organizations;
 create policy organizations_update_admin on public.organizations
   for update using (public.has_org_role(id, array['owner','admin']::public.org_role[]));
+drop policy if exists organizations_delete_owner on public.organizations;
 create policy organizations_delete_owner on public.organizations
   for delete using (public.has_org_role(id, array['owner']::public.org_role[]));
 
+drop policy if exists org_members_select_member on public.org_members;
 create policy org_members_select_member on public.org_members
   for select using (public.has_org_role(org_id));
+drop policy if exists org_members_write_admin on public.org_members;
 create policy org_members_write_admin on public.org_members
   for all using (public.has_org_role(org_id, array['owner','admin']::public.org_role[]))
   with check (public.has_org_role(org_id, array['owner','admin']::public.org_role[]));
@@ -238,10 +258,12 @@ begin
     'audit_log', 'request_logs'
   ]
   loop
+    execute format('drop policy if exists %I on public.%I', t || '_select_member', t);
     execute format(
       'create policy %I on public.%I for select using (public.has_org_role(org_id))',
       t || '_select_member', t
     );
+    execute format('drop policy if exists %I on public.%I', t || '_write_developer', t);
     execute format(
       'create policy %I on public.%I for all using (public.has_org_role(org_id, array[''owner'',''admin'',''developer'']::public.org_role[])) with check (public.has_org_role(org_id, array[''owner'',''admin'',''developer'']::public.org_role[]))',
       t || '_write_developer', t
@@ -250,7 +272,9 @@ begin
 end;
 $$;
 
+drop trigger if exists organizations_set_updated_at on public.organizations;
 create trigger organizations_set_updated_at before update on public.organizations
   for each row execute function public.set_updated_at();
+drop trigger if exists projects_set_updated_at on public.projects;
 create trigger projects_set_updated_at before update on public.projects
   for each row execute function public.set_updated_at();
