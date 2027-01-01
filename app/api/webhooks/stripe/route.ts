@@ -88,9 +88,33 @@ async function grantPlanAllowance(
   }
 }
 
+async function recordDiagnostic(
+  request: NextRequest,
+  body: string,
+  signature: string | null,
+  secret: string | undefined,
+) {
+  try {
+    const admin = createAdminClient();
+    const ua = request.headers.get("user-agent") ?? "";
+    await admin.from("stripe_events").insert({
+      id: `diag_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      type:
+        `diag len=${body.length} sig=${(signature ?? "none").slice(0, 20)} ` +
+        `secret=${secret ? "set" : "unset"} ua=${ua.slice(0, 30)} ` +
+        `head=${body.slice(0, 40)}`,
+    });
+  } catch {
+    /* diagnostics must never break the handler */
+  }
+}
+
 export async function POST(request: NextRequest) {
   const signature = request.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const body = await request.text();
+
+  await recordDiagnostic(request, body, signature, secret);
 
   if (!signature || !secret) {
     return NextResponse.json(
@@ -100,7 +124,6 @@ export async function POST(request: NextRequest) {
   }
 
   const stripe = getStripe();
-  const body = await request.text();
 
   let event: Stripe.Event;
   try {
