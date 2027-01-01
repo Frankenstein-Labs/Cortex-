@@ -33,7 +33,7 @@ import { PricingPageProps } from "@/types/pricing";
 import { useCheckout } from "@/hooks/useCheckout";
 import { useTopUpCheckout } from "@/hooks/useTopUpCheckout";
 import { useDownload } from "@/hooks/useDownload";
-import { CONTACT_EMAIL, STRIPE_PRICE_IDS } from "@/utils/constants";
+import { CONTACT_EMAIL } from "@/utils/constants";
 
 const PRO_PRICE = 15;
 
@@ -243,7 +243,7 @@ const ProPlanCard = ({ user }: { user: PricingPageProps["user"] }) => {
         </ul>
         <Button
           className="relative z-10 mt-6 w-full bg-foreground font-semibold text-background hover:bg-ink-soft"
-          onClick={() => handleCheckout(STRIPE_PRICE_IDS.MONTHLY)}
+          onClick={() => handleCheckout("monthly")}
           disabled={isSubmitting}
           aria-busy={isSubmitting}
           aria-label="Pay for the Cortex Pro plan"
