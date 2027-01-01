@@ -1,5 +1,17 @@
-import ModulePage from "@/components/dashboard/module-page";
+import IntegrationDetail from "@/components/dashboard/integration-detail";
 
-export default function Page() {
-  return <ModulePage moduleKey="gitlab" />;
+export const dynamic = "force-dynamic";
+
+export default function GitlabIntegrationPage({
+  searchParams,
+}: {
+  searchParams: {
+    org?: string;
+    error?: string;
+    detail?: string;
+    connected?: string;
+    disconnected?: string;
+  };
+}) {
+  return <IntegrationDetail provider="gitlab" searchParams={searchParams} />;
 }
