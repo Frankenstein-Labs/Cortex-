@@ -115,6 +115,7 @@ async function recordUsage(event: {
   model: string;
   usage: Usage | null;
   latencyMs: number;
+  status: number;
 }) {
   try {
     const supabase = createAdminClient();
@@ -127,10 +128,36 @@ async function recordUsage(event: {
       completion_tokens: event.usage?.completion_tokens ?? null,
       total_tokens: event.usage?.total_tokens ?? null,
       latency_ms: event.latencyMs,
-      status: "ok",
+      status: event.status === 200 ? "ok" : "error",
     });
     if (error && error.code !== "23505") {
       console.error("ai usage insert failed", error.message);
+    }
+
+    // Request Logs are org-scoped. A user with no organization simply has no
+    // row to write; the per-user usage event above still records the call.
+    const { data: membership } = await supabase
+      .from("org_members")
+      .select("org_id")
+      .eq("user_id", event.userId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (membership?.org_id) {
+      const { error: logError } = await supabase.from("request_logs").insert({
+        org_id: membership.org_id,
+        route: "/api/ai/chat",
+        model: event.model || null,
+        status: event.status,
+        latency_ms: event.latencyMs,
+        tokens_in: event.usage?.prompt_tokens ?? 0,
+        tokens_out: event.usage?.completion_tokens ?? 0,
+        cost_usd: 0,
+      });
+      if (logError) {
+        console.error("request log insert failed", logError.message);
+      }
     }
   } catch (error) {
     console.error("ai usage record failed", (error as Error).message);
@@ -553,6 +580,7 @@ async function chat(request: NextRequest & { user: User }) {
         model: String(result.body.model ?? ""),
         usage: normalizeUsage(result.body.usage),
         latencyMs: Date.now() - startedAt,
+        status: 200,
       });
       return NextResponse.json(result.body);
     } catch (error) {
@@ -564,9 +592,20 @@ async function chat(request: NextRequest & { user: User }) {
     }
   }
 
+  const failureStatus = attempts[0]?.status ?? 502;
+  await recordUsage({
+    requestId,
+    userId: request.user.id,
+    provider: attempts.at(-1)?.provider ?? "none",
+    model: "",
+    usage: null,
+    latencyMs: Date.now() - startedAt,
+    status: failureStatus,
+  });
+
   return NextResponse.json(
     { error: "Inference failed", attempts },
-    { status: attempts[0]?.status ?? 502 },
+    { status: failureStatus },
   );
 }
 

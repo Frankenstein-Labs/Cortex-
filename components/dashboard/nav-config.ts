@@ -7,6 +7,7 @@ import {
   Building2,
   CreditCard,
   Database,
+  FolderGit2,
   Github,
   Gitlab,
   KeyRound,
@@ -77,6 +78,12 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Platform",
     items: [
+      {
+        title: "Projects",
+        url: "/dashboard/projects",
+        icon: FolderGit2,
+        shortcut: ["P", "J"],
+      },
       {
         title: "Integrations",
         url: "/dashboard/integrations",

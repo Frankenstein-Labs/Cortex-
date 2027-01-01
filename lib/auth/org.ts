@@ -69,3 +69,31 @@ export const ROLE_LABEL: Record<OrgRole, string> = {
   developer: "Developer",
   viewer: "Viewer",
 };
+
+export type ResolvedOrg = {
+  state: SchemaState;
+  memberships: OrgMembership[];
+  active: OrgMembership | null;
+  message?: string;
+  isOwner: boolean;
+  canManage: boolean;
+  canWrite: boolean;
+};
+
+/** Resolve the organization a page should render, honouring ?org=. */
+export async function resolveOrg(orgParam?: string): Promise<ResolvedOrg> {
+  const { state, memberships, message } = await getOrganizations();
+  const active =
+    memberships.find((item) => item.organization.id === orgParam) ??
+    memberships[0] ??
+    null;
+  return {
+    state,
+    memberships,
+    active,
+    message,
+    isOwner: active?.role === "owner",
+    canManage: !!active && (active.role === "owner" || active.role === "admin"),
+    canWrite: !!active && active.role !== "viewer",
+  };
+}
