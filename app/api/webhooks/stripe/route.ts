@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { createHash } from "crypto";
+import { createHash, createHmac } from "crypto";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -101,9 +101,24 @@ async function recordDiagnostic(
     await admin.from("stripe_events").insert({
       id: `diag_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       type:
-        `diag len=${body.length} body=${createHash("sha256").update(body).digest("hex").slice(0, 12)} ` +
-        `secretfp=${secret ? createHash("sha256").update(secret).digest("hex").slice(0, 12) : "unset"} ` +
-        `sig=${(signature ?? "none").slice(0, 26)} ua=${ua.slice(0, 20)}`,
+        (() => {
+          const parts = Object.fromEntries(
+            (signature ?? "").split(",").map((p) => p.split("=") as [string, string]),
+          );
+          const t = parts["t"];
+          const v1 = parts["v1"] ?? "";
+          const expected =
+            secret && t
+              ? createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")
+              : "";
+          return (
+            `diag len=${body.length} body=${createHash("sha256").update(body).digest("hex").slice(0, 12)} ` +
+            `secretfp=${secret ? createHash("sha256").update(secret).digest("hex").slice(0, 12) : "unset"} ` +
+            `v1=${v1.slice(0, 16)} exp=${expected.slice(0, 16)} match=${v1 === expected} ` +
+            `head=${JSON.stringify(body.slice(0, 30))} tail=${JSON.stringify(body.slice(-14))} ` +
+            `ua=${ua.slice(0, 16)}`
+          );
+        })(),
     });
   } catch {
     /* diagnostics must never break the handler */
