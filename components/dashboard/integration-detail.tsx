@@ -113,8 +113,9 @@ export default async function IntegrationDetail({
           role="alert"
           className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
-          {errorMessage}
-          {searchParams.detail ? ` ${searchParams.detail}` : ""}
+          {searchParams.error === "verify" && searchParams.detail
+            ? searchParams.detail
+            : errorMessage}
         </p>
       )}
 
@@ -253,17 +254,6 @@ export default async function IntegrationDetail({
           Only owners and admins can connect {meta.label}.
         </div>
       )}
-
-      <p className="text-[11px] text-muted-foreground">
-        Need the repositories list? It appears on the{" "}
-        <Link
-          href={`${path}?org=${active.organization.id}&verify=1`}
-          className="underline hover:text-foreground"
-        >
-          verification run
-        </Link>{" "}
-        when you reconnect.
-      </p>
     </div>
   );
 }

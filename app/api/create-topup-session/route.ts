@@ -1,66 +1,87 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/utils/withAuth";
-import { createClient } from "@/utils/supabase/server";
 import { User } from "@supabase/supabase-js";
+import { withAuth } from "@/utils/withAuth";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { STRIPE_PRICE_IDS } from "@/utils/constants";
-import { TEST_MODE_ENABLED } from "@/utils/constants";
 
-const PEARAI_SERVER_URL = process.env.PEARAI_SERVER_URL;
+export const runtime = "nodejs";
+
+const PACKS = STRIPE_PRICE_IDS.TOP_UP_CREDITS;
+
+function siteUrl(request: NextRequest) {
+  return (
+    request.headers.get("origin") ??
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    "https://cortexai.cc.cd"
+  );
+}
 
 async function createTopUpSession(request: NextRequest & { user: User }) {
-  const supabase = createClient();
+  if (!isStripeConfigured()) {
+    return NextResponse.json(
+      {
+        error: "Payments are not configured",
+        detail: "STRIPE_SECRET_KEY is missing from this environment",
+      },
+      { status: 503 },
+    );
+  }
+
+  let amount: unknown;
+  try {
+    ({ amount } = await request.json());
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // "custom" has no price of its own in the UI: without a credit count there is
+  // nothing to grant, so it is refused instead of charging an empty purchase.
+  if (amount === "custom") {
+    return NextResponse.json(
+      {
+        error: "A custom top-up needs a credit amount",
+        detail: 'Send { amount: "custom", credits: <number> } to use it',
+      },
+      { status: 400 },
+    );
+  }
+
+  const credits = Number(amount);
+  const priceId = PACKS[credits];
+  if (!Number.isInteger(credits) || !priceId) {
+    return NextResponse.json({ error: "Unknown credit pack" }, { status: 400 });
+  }
 
   try {
-    const { amount } = await request.json();
-    let priceId;
-
-    // Handle custom amount case
-    if (amount === "custom") {
-      priceId = STRIPE_PRICE_IDS.TOP_UP_CREDITS.CUSTOM;
-    } else {
-      priceId = STRIPE_PRICE_IDS.TOP_UP_CREDITS[amount];
-    }
-
-    if (!priceId) {
-      return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
-    }
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session) {
-      return NextResponse.json(
-        { error: "Failed to get session" },
-        { status: 401 },
-      );
-    }
-
-    const token = session.access_token;
-    const url = `${PEARAI_SERVER_URL}/payment/create-topup-session`;
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ priceId, amount }),
+    const origin = siteUrl(request);
+    const session = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      line_items: [{ price: priceId, quantity: 1 }],
+      client_reference_id: request.user.id,
+      customer_email: request.user.email ?? undefined,
+      // The webhook credits this many credits to metadata.user_id on
+      // checkout.session.completed.
+      metadata: { user_id: request.user.id, credits: String(credits) },
+      allow_promotion_codes: true,
+      success_url: `${origin}/dashboard/billing?topup=success`,
+      cancel_url: `${origin}/topup?topup=cancelled`,
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(
-        errorData.error || `HTTP error! status: ${response.status}`,
+    if (!session.url) {
+      return NextResponse.json(
+        { error: "Stripe did not return a checkout URL" },
+        { status: 502 },
       );
     }
-
-    const data = await response.json();
-    return NextResponse.json({ url: data.url });
+    return NextResponse.json({ url: session.url });
   } catch (error) {
-    console.error("Error creating top-up session:", error);
+    console.error("top-up session failed", error);
     return NextResponse.json(
-      { error: "Failed to create top-up session" },
-      { status: 500 },
+      {
+        error: "Could not start the top-up",
+        detail: error instanceof Error ? error.message : "unknown error",
+      },
+      { status: 502 },
     );
   }
 }

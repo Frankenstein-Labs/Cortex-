@@ -1,69 +1,81 @@
-import { TEST_MODE_ENABLED } from "@/utils/constants";
-import { createClient } from "@/utils/supabase/server";
-import { withAuth } from "@/utils/withAuth";
+import { NextRequest, NextResponse } from "next/server";
 import { User } from "@supabase/supabase-js";
-import { NextResponse, NextRequest } from "next/server";
+import { withAuth } from "@/utils/withAuth";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { createAdminClient } from "@/utils/supabase/admin";
 
-const PEARAI_SERVER_URL = process.env.PEARAI_SERVER_URL;
+export const runtime = "nodejs";
 
+/**
+ * Cancels at the end of the paid period. The webhook then flips the row to
+ * `canceled` when Stripe reports the subscription as deleted.
+ */
 async function cancelSubscription(request: NextRequest & { user: User }) {
-  const supabase = createClient();
+  if (!isStripeConfigured()) {
+    return NextResponse.json(
+      {
+        error: "Payments are not configured",
+        detail: "STRIPE_SECRET_KEY is missing from this environment",
+      },
+      { status: 503 },
+    );
+  }
+
+  let subscriptionId: unknown;
+  try {
+    ({ subscriptionId } = await request.json());
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (
+    typeof subscriptionId !== "string" ||
+    !subscriptionId.startsWith("sub_")
+  ) {
+    return NextResponse.json(
+      { error: "Invalid subscription id" },
+      { status: 400 },
+    );
+  }
+
+  const admin = createAdminClient();
+  const { data: owned } = await admin
+    .from("subscriptions")
+    .select("subscription_id")
+    .eq("user_id", request.user.id)
+    .eq("subscription_id", subscriptionId)
+    .maybeSingle();
+
+  if (!owned) {
+    return NextResponse.json(
+      { error: "This subscription does not belong to you" },
+      { status: 403 },
+    );
+  }
 
   try {
-    const { subscriptionId, feedback } = await request.json();
-    const {
-      data: { session },
-    } = await supabase.auth.refreshSession();
-
-    if (!session) {
-      return NextResponse.json(
-        { error: "Failed to get session" },
-        { status: 401 },
-      );
-    }
-
-    const token = session.access_token;
-    const url = `${PEARAI_SERVER_URL}/payment${TEST_MODE_ENABLED ? "/test" : ""}/cancel-subscription`;
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+    const subscription = await getStripe().subscriptions.update(
+      subscriptionId,
+      {
+        cancel_at_period_end: true,
       },
-      body: JSON.stringify({
-        subscriptionId,
-        feedback: {
-          reasons: feedback.reasons,
-          comment: feedback.comment,
-        },
-      }),
+    );
+
+    return NextResponse.json({
+      data: {
+        status: "success",
+        cancel_at_period_end: subscription.cancel_at_period_end,
+        current_period_end: subscription.current_period_end,
+      },
     });
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        return NextResponse.json(
-          { error: "Unauthorized. Please log in again." },
-          { status: 401 },
-        );
-      }
-      const msgError = await response.json();
-      throw new Error(
-        `HTTP error! status: ${response.status}. Error: ${msgError?.message}`,
-      );
-    }
-
-    const data = await response.json();
-    return NextResponse.json({ data });
   } catch (error) {
-    let errMsg = "Error cancelling subscription: ";
-    if (error instanceof Error) {
-      errMsg += `: ${error?.message}`;
-    } else if (typeof error === "string") {
-      errMsg += `: ${error}`;
-    }
-
-    return NextResponse.json({ error: errMsg }, { status: 500 });
+    console.error("cancel subscription failed", error);
+    return NextResponse.json(
+      {
+        error: "Could not cancel the subscription",
+        detail: error instanceof Error ? error.message : "unknown error",
+      },
+      { status: 502 },
+    );
   }
 }
 
