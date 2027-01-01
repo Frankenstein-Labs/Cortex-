@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { dispatchEvent } from "@/lib/webhook-dispatch";
 
 export async function acceptInvitation(formData: FormData) {
   const token = String(formData.get("token") ?? "");
@@ -28,6 +29,9 @@ export async function acceptInvitation(formData: FormData) {
   }
 
   const orgId = (data as { org_id?: string } | null)?.org_id;
+  if (orgId) {
+    await dispatchEvent(orgId, "member.joined", { via: "invitation" });
+  }
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/organization/members");
   redirect(

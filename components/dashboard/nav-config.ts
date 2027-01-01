@@ -16,6 +16,7 @@ import {
   ScrollText,
   Settings,
   Shield,
+  Sparkles,
   Terminal,
   UserRound,
   Users,
@@ -83,6 +84,12 @@ export const NAV_GROUPS: NavGroup[] = [
         url: "/dashboard/projects",
         icon: FolderGit2,
         shortcut: ["P", "J"],
+      },
+      {
+        title: "Models",
+        url: "/dashboard/models",
+        icon: Sparkles,
+        shortcut: ["M", "O"],
       },
       {
         title: "Integrations",
@@ -256,6 +263,7 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   github: "GitHub",
   gitlab: "GitLab",
   webhooks: "Webhooks",
+  models: "Models",
   "api-keys": "API Keys",
   environments: "Environments",
   members: "Team Members",

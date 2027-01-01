@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { createClient } from "@/utils/supabase/server";
+import { dispatchEvent } from "@/lib/webhook-dispatch";
 import { ORG_ROLES, type OrgRole } from "@/lib/auth/org";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -44,6 +45,8 @@ export async function inviteMember(formData: FormData) {
 
   const token = (data as { token?: string } | null)?.token;
   let mailed = false;
+
+  await dispatchEvent(org, "invitation.created", { email, role });
 
   // A real email goes out through Supabase Auth. It fails when the address
   // already has an account, in which case the inviter copies the link instead.

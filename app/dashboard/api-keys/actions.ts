@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { dispatchEvent } from "@/lib/webhook-dispatch";
 
 const PATH = "/dashboard/api-keys";
 
@@ -38,6 +39,8 @@ export async function createApiKey(formData: FormData) {
   if (error) {
     back(org, `error=${error.code === "42501" ? "forbidden" : "create"}`);
   }
+
+  await dispatchEvent(org, "api_key.created", { name, scopes: ["chat"] });
 
   revalidatePath(PATH);
   back(org, `created=${encodeURIComponent(name)}&key=${raw}`);

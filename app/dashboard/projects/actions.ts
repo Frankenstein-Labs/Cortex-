@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { dispatchEvent } from "@/lib/webhook-dispatch";
 
 const PATH = "/dashboard/projects";
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
@@ -58,6 +59,12 @@ export async function createProject(formData: FormData) {
           : "create";
     back(org, `error=${code}`);
   }
+
+  await dispatchEvent(org, "project.created", {
+    name,
+    slug,
+    repository: owner && repo ? `${owner}/${repo}` : null,
+  });
 
   revalidatePath(PATH);
   back(org, "created=1");
