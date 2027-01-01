@@ -154,6 +154,20 @@ export async function POST(request: NextRequest) {
     event = stripe.webhooks.constructEvent(body, signature, secret);
   } catch (error) {
     console.error("stripe signature verification failed", error);
+    try {
+      const msg = String((error as Error)?.message ?? error).slice(0, 160);
+      const parts = Object.fromEntries(
+        (signature ?? "").split(",").map((part) => part.split("=")),
+      );
+      await createAdminClient()
+        .from("stripe_events")
+        .insert({
+          id: `sigfail_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          type: `t=${parts.t ?? ""} now=${Math.floor(Date.now() / 1000)} msg=${msg}`,
+        });
+    } catch {
+      /* ignore */
+    }
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
