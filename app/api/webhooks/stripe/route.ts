@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { createHash } from "crypto";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -100,9 +101,9 @@ async function recordDiagnostic(
     await admin.from("stripe_events").insert({
       id: `diag_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       type:
-        `diag len=${body.length} sig=${(signature ?? "none").slice(0, 20)} ` +
-        `secret=${secret ? "set" : "unset"} ua=${ua.slice(0, 30)} ` +
-        `head=${body.slice(0, 40)}`,
+        `diag len=${body.length} body=${createHash("sha256").update(body).digest("hex").slice(0, 12)} ` +
+        `secretfp=${secret ? createHash("sha256").update(secret).digest("hex").slice(0, 12) : "unset"} ` +
+        `sig=${(signature ?? "none").slice(0, 26)} ua=${ua.slice(0, 20)}`,
     });
   } catch {
     /* diagnostics must never break the handler */
