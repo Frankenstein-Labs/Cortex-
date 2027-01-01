@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { createHash, createHmac } from "crypto";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/utils/supabase/admin";
 
@@ -8,11 +7,40 @@ export const runtime = "nodejs";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
+function toIso(seconds?: number | null): string | null {
+  return typeof seconds === "number" && Number.isFinite(seconds)
+    ? new Date(seconds * 1000).toISOString()
+    : null;
+}
+
+/**
+ * Stripe API 2025+ ("basil" and later) moved the billing period from the
+ * subscription root onto its items, so read whichever shape the event carries.
+ */
+function billingPeriod(sub: Stripe.Subscription) {
+  const loose = sub as unknown as {
+    current_period_start?: number;
+    current_period_end?: number;
+    items?: {
+      data?: Array<{
+        current_period_start?: number;
+        current_period_end?: number;
+      }>;
+    };
+  };
+  const item = loose.items?.data?.[0];
+  return {
+    start: toIso(loose.current_period_start ?? item?.current_period_start),
+    end: toIso(loose.current_period_end ?? item?.current_period_end),
+  };
+}
+
 async function upsertSubscription(admin: Admin, sub: Stripe.Subscription) {
   const userId = sub.metadata?.user_id;
   if (!userId) return;
 
   const item = sub.items.data[0];
+  const period = billingPeriod(sub);
   const row = {
     user_id: userId,
     subscription_id: sub.id,
@@ -21,14 +49,10 @@ async function upsertSubscription(admin: Admin, sub: Stripe.Subscription) {
     price_id: item?.price?.id ?? null,
     pricing_tier: item?.price?.nickname ?? null,
     status: sub.status,
-    current_period_start: new Date(
-      sub.current_period_start * 1000,
-    ).toISOString(),
-    current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+    current_period_start: period.start,
+    current_period_end: period.end,
     cancel_at_period_end: sub.cancel_at_period_end,
-    canceled_at: sub.canceled_at
-      ? new Date(sub.canceled_at * 1000).toISOString()
-      : null,
+    canceled_at: toIso(sub.canceled_at),
   };
 
   await admin
@@ -60,8 +84,8 @@ async function grantPlanAllowance(
   const credits = planCredits(sub);
   if (credits <= 0) return;
 
-  const periodStart = new Date(sub.current_period_start * 1000).toISOString();
-  const periodEnd = new Date(sub.current_period_end * 1000).toISOString();
+  const { start: periodStart, end: periodEnd } = billingPeriod(sub);
+  if (!periodStart || !periodEnd) return;
 
   const { data: existing } = await admin
     .from("usage")
@@ -89,56 +113,9 @@ async function grantPlanAllowance(
   }
 }
 
-async function recordDiagnostic(
-  request: NextRequest,
-  body: string,
-  signature: string | null,
-  secret: string | undefined,
-) {
-  try {
-    const admin = createAdminClient();
-    const parts = Object.fromEntries(
-      (signature ?? "").split(",").map((part) => part.split("=")),
-    );
-    const timestamp = parts.t ?? "";
-    const received = parts.v1 ?? "";
-    const expected = secret
-      ? createHmac("sha256", secret)
-          .update(`${timestamp}.${body}`)
-          .digest("hex")
-      : "";
-    const bodyHash = createHash("sha256")
-      .update(body)
-      .digest("hex")
-      .slice(0, 12);
-    const secretHash = secret
-      ? createHash("sha256").update(secret).digest("hex").slice(0, 12)
-      : "unset";
-
-    await admin.from("stripe_events").insert({
-      id: `diag_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      type: [
-        `len=${body.length}`,
-        `body=${bodyHash}`,
-        `secretfp=${secretHash}`,
-        `v1=${received.slice(0, 16)}`,
-        `exp=${expected.slice(0, 16)}`,
-        `match=${received === expected}`,
-        `head=${JSON.stringify(body.slice(0, 30))}`,
-        `ua=${(request.headers.get("user-agent") ?? "").slice(0, 16)}`,
-      ].join(" "),
-    });
-  } catch {
-    /* diagnostics must never break the handler */
-  }
-}
-
 export async function POST(request: NextRequest) {
   const signature = request.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  const body = await request.text();
-
-  await recordDiagnostic(request, body, signature, secret);
 
   if (!signature || !secret) {
     return NextResponse.json(
@@ -148,26 +125,13 @@ export async function POST(request: NextRequest) {
   }
 
   const stripe = getStripe();
+  const body = await request.text();
 
   let event: Stripe.Event;
   try {
     event = stripe.webhooks.constructEvent(body, signature, secret);
   } catch (error) {
     console.error("stripe signature verification failed", error);
-    try {
-      const msg = String((error as Error)?.message ?? error).slice(0, 160);
-      const parts = Object.fromEntries(
-        (signature ?? "").split(",").map((part) => part.split("=")),
-      );
-      await createAdminClient()
-        .from("stripe_events")
-        .insert({
-          id: `sigfail_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          type: `t=${parts.t ?? ""} now=${Math.floor(Date.now() / 1000)} msg=${msg}`,
-        });
-    } catch {
-      /* ignore */
-    }
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
