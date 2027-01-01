@@ -38,12 +38,17 @@ export const useUpgradeSubscription = (
       }
 
       const res = await response.json();
-      const url = res.data.url;
+      const url = res.data?.url;
       if (url) {
         window.location.href = url;
-      } else {
-        throw new Error("No checkout URL received");
+        return;
       }
+      if (res.data?.status === "success") {
+        toast.success("Your plan has been updated.");
+        router.refresh();
+        return;
+      }
+      throw new Error("The plan change was not confirmed");
     } catch (error) {
       console.error("Error upgrading subscription:", error);
       toast.error(

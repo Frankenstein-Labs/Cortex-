@@ -1,66 +1,100 @@
-import { STRIPE_PRICE_IDS } from "@/utils/constants";
-import { createClient } from "@/utils/supabase/server";
-import { withAuth } from "@/utils/withAuth";
+import { NextRequest, NextResponse } from "next/server";
 import { User } from "@supabase/supabase-js";
-import { NextResponse, NextRequest } from "next/server";
+import { withAuth } from "@/utils/withAuth";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { createAdminClient } from "@/utils/supabase/admin";
 
-const PEARAI_SERVER_URL = process.env.PEARAI_SERVER_URL;
+export const runtime = "nodejs";
 
+/**
+ * Switches the plan in place. Stripe prorates the difference on the next
+ * invoice, so a monthly subscriber moving to annual is only charged the
+ * remainder of the current period.
+ */
 async function upgradeSubscription(request: NextRequest & { user: User }) {
-  const supabase = createClient();
+  if (!isStripeConfigured()) {
+    return NextResponse.json(
+      {
+        error: "Payments are not configured",
+        detail: "STRIPE_SECRET_KEY is missing from this environment",
+      },
+      { status: 503 },
+    );
+  }
+
+  let subscriptionId: unknown;
+  let priceId: unknown;
+  let annualPriceId: unknown;
+  try {
+    ({ subscriptionId, priceId, annualPriceId } = await request.json());
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (
+    typeof subscriptionId !== "string" ||
+    !subscriptionId.startsWith("sub_")
+  ) {
+    return NextResponse.json(
+      { error: "Invalid subscription id" },
+      { status: 400 },
+    );
+  }
+  // The dashboard hook sends `annualPriceId`; both names are accepted.
+  if (priceId === undefined) priceId = annualPriceId;
+  if (typeof priceId !== "string" || !priceId.startsWith("price_")) {
+    return NextResponse.json({ error: "Invalid price id" }, { status: 400 });
+  }
+
+  const admin = createAdminClient();
+  const { data: owned } = await admin
+    .from("subscriptions")
+    .select("subscription_id")
+    .eq("user_id", request.user.id)
+    .eq("subscription_id", subscriptionId)
+    .maybeSingle();
+
+  if (!owned) {
+    return NextResponse.json(
+      { error: "This subscription does not belong to you" },
+      { status: 403 },
+    );
+  }
 
   try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (!session) {
+    const stripe = getStripe();
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const item = subscription.items.data[0];
+    if (!item) {
       return NextResponse.json(
-        { error: "Failed to get session" },
-        { status: 401 },
+        { error: "The subscription has no line item" },
+        { status: 409 },
       );
     }
 
-    const token = session.access_token;
-    const url = `${PEARAI_SERVER_URL}/payment/update-subscription`;
-
-    const { subscriptionId } = await request.json();
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        subscriptionId,
-        annualPriceId: STRIPE_PRICE_IDS.ANNUAL,
-      }),
+    const updated = await stripe.subscriptions.update(subscriptionId, {
+      items: [{ id: item.id, price: priceId }],
+      proration_behavior: "create_prorations",
+      cancel_at_period_end: false,
     });
 
-    if (!response.ok) {
-      if (response.status === 401) {
-        return NextResponse.json(
-          { error: "Unauthorized. Please log in again." },
-          { status: 401 },
-        );
-      }
-      const msgError = await response.json();
-      throw new Error(
-        `HTTP error! status: ${response.status}. Error: ${msgError?.message}`,
-      );
-    }
-
-    const data = await response.json();
-    return NextResponse.json({ data });
+    return NextResponse.json({
+      data: {
+        status: "success",
+        subscription_id: updated.id,
+        price_id: updated.items.data[0]?.price?.id ?? priceId,
+        current_period_end: updated.current_period_end,
+      },
+    });
   } catch (error) {
-    let errMsg = "Error upgrading subscription: ";
-    if (error instanceof Error) {
-      errMsg += `: ${error?.message}`;
-    } else if (typeof error === "string") {
-      errMsg += `: ${error}`;
-    }
-
-    return NextResponse.json({ error: errMsg }, { status: 500 });
+    console.error("upgrade subscription failed", error);
+    return NextResponse.json(
+      {
+        error: "Could not change the plan",
+        detail: error instanceof Error ? error.message : "unknown error",
+      },
+      { status: 502 },
+    );
   }
 }
 
