@@ -382,6 +382,10 @@ as $$
 begin
   if (tg_op = 'DELETE' and old.role = 'owner')
      or (tg_op = 'UPDATE' and old.role = 'owner' and new.role <> 'owner') then
+    -- Deleting the organization cascades to its members; that is allowed.
+    if not exists (select 1 from public.organizations o where o.id = old.org_id) then
+      return coalesce(new, old);
+    end if;
     if not exists (
       select 1 from public.org_members
        where org_id = old.org_id and role = 'owner' and user_id <> old.user_id
